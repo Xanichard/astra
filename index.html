@@ -1,0 +1,2120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>ASTRA GENESIS</title>
+<style>
+@font-face{font-family:'MinecraftPixel';src:url('./minecraft.woff2') format('woff2');font-display:swap;}
+@font-face{font-family:'ZpixPixel';src:url('./pixel_zh.woff2') format('woff2');font-display:swap;}
+:root{
+  --bg:#040507;
+  --card:#080a0e;
+  --line:#252a30;
+  --txt:#d4dae0;
+  --hi:#f0f4f8;
+  --dim:#6f7882;
+  --o:#ff5900;
+  --o2:#ff7e1a;
+  --og:rgba(255,89,0,.38);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{
+  background:var(--bg);
+  color:var(--txt);
+  font-family:'MinecraftPixel','ZpixPixel','Courier New',monospace;
+  line-height:1.72;
+  overflow-x:hidden;
+  -webkit-font-smoothing:none;
+  font-smooth:never;
+}
+.top{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:12px 16px;border-bottom:1px solid var(--line);
+  background:#05070a;position:sticky;top:0;z-index:10;
+}
+.brand{font-size:13px;letter-spacing:1.4px;color:var(--hi);}
+.seed-tag{
+  font-size:11px;color:var(--o);
+  border:1px solid rgba(255,89,0,.62);
+  padding:3px 8px;background:rgba(255,89,0,.09);
+  text-shadow:0 0 8px var(--og);
+}
+.stage-wrap{
+  position:relative;width:100%;height:50vh;min-height:300px;max-height:500px;
+  background:#020305;border-bottom:1px solid var(--line);
+  touch-action:none;overflow:hidden;
+}
+#galCanvas{
+  width:100%;height:100%;display:block;cursor:grab;background:#020305;
+  opacity:0;transform:scale(1.045);
+  transition:opacity .75s cubic-bezier(.16,1,.3,1), transform .85s cubic-bezier(.16,1,.3,1);
+}
+#galCanvas.show{opacity:1;transform:scale(1);}
+#galCanvas:active{cursor:grabbing;}
+.boot-scan{
+  position:absolute;left:0;right:0;top:-8%;height:2px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,var(--o),#ffb870,var(--o),transparent);
+  box-shadow:0 0 14px var(--o);opacity:0;
+}
+.boot-scan.run{animation:scanSweep .72s cubic-bezier(.22,1,.36,1) forwards;}
+@keyframes scanSweep{
+  0%{top:0%;opacity:.95;}
+  82%{opacity:.85;}
+  100%{top:100%;opacity:0;}
+}
+.hud-tl{
+  position:absolute;top:12px;left:14px;font-size:12px;color:var(--hi);
+  pointer-events:none;text-shadow:0 1px 6px #000;
+}
+.hud-tr{
+  position:absolute;top:12px;right:14px;font-size:11px;color:var(--o);
+  pointer-events:none;text-shadow:0 0 8px var(--og);
+}
+.ctrls{position:absolute;bottom:12px;right:14px;display:flex;gap:6px;}
+.ctrls button{
+  background:rgba(5,7,10,.86);color:var(--txt);
+  border:1px solid var(--line);padding:5px 11px;font-size:12px;
+  font-family:inherit;cursor:pointer;
+}
+.ctrls button:active{border-color:var(--o);color:var(--o);}
+.wrap{max-width:740px;margin:0 auto;padding:14px 14px 36px;display:flex;flex-direction:column;gap:12px;}
+.gal-hero{
+  background:linear-gradient(180deg,#0b0d12 0%,#06080b 100%);
+  border-bottom:1px solid var(--line);
+  padding:16px 16px 15px;
+  opacity:0;transform:translateY(6px);
+  transition:opacity .45s ease, transform .45s ease;
+}
+.gal-hero.show{opacity:1;transform:translateY(0);}
+.gal-hero-in{
+  max-width:712px;margin:0 auto;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+}
+.gal-name-box{
+  border-left:3px solid var(--o);
+  padding-left:12px;
+  box-shadow:-4px 0 12px -4px var(--og);
+}
+.gal-name{
+  font-size:24px;line-height:1.25;letter-spacing:2px;color:var(--hi);
+  text-shadow:0 0 14px rgba(255,255,255,.16);
+  word-break:keep-all;
+}
+.gal-fortune{
+  display:flex;flex-direction:column;align-items:flex-end;gap:4px;
+  flex-shrink:0;
+}
+.fort-pill{
+  font-size:13px;letter-spacing:1.2px;color:var(--o);
+  border:1px solid rgba(255,89,0,.72);
+  background:rgba(255,89,0,.11);
+  padding:3px 10px;
+  text-shadow:0 0 10px var(--og);
+  box-shadow:0 0 12px rgba(255,89,0,.16);
+}
+.fort-note{
+  font-size:11px;letter-spacing:.6px;color:var(--o2);
+}
+@media(max-width:440px){
+  .gal-name{font-size:21px;letter-spacing:1.2px;}
+  .fort-pill{font-size:12px;padding:2px 8px;}
+}
+.card{
+  background:var(--card);border:1px solid var(--line);
+  padding:14px 15px;position:relative;
+  opacity:0;transform:translateY(8px);
+  transition:opacity .42s ease, transform .42s ease;
+}
+.card.show{opacity:1;transform:translateY(0);}
+.card::before{content:"";position:absolute;top:-1px;left:-1px;width:10px;height:10px;border-top:2px solid var(--o);border-left:2px solid var(--o);}
+.card::after{content:"";position:absolute;bottom:-1px;right:-1px;width:10px;height:10px;border-bottom:2px solid var(--o);border-right:2px solid var(--o);}
+.ctitle{
+  font-size:12px;letter-spacing:.6px;color:var(--o);
+  margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;
+  text-shadow:0 0 8px rgba(255,89,0,.28);
+}
+.ctitle span:last-child{color:var(--dim);font-size:11px;text-shadow:none;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;font-size:12px;}
+.kv{display:flex;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.06);padding-bottom:5px;gap:8px;}
+.kv span:first-child{color:var(--dim);white-space:nowrap;}
+.kv span:last-child{color:var(--txt);text-align:right;}
+.kv span.c-o{color:var(--o);text-shadow:0 0 8px rgba(255,89,0,.30);}
+.kv span.c-o2{color:var(--o2);}
+.kv span.c-g{color:var(--hi);}
+.bar-row{display:flex;align-items:center;gap:10px;font-size:12px;margin:7px 0;}
+.bar-row .lbl{width:68px;color:var(--dim);white-space:nowrap;}
+.bar-row .trk{
+  flex:1;height:7px;background:#11151b;border:1px solid #222830;overflow:hidden;
+}
+.bar-row .fil{
+  height:100%;width:0%;
+  background:repeating-linear-gradient(90deg,var(--o) 0 6px,#ff821a 6px 8px,transparent 8px 10px);
+  box-shadow:0 0 8px var(--og);
+  transition:width .78s cubic-bezier(.16,1,.3,1);
+}
+.bar-row .val{width:40px;text-align:right;color:var(--o);font-size:11px;}
+.oracle-title{font-size:14px;color:var(--hi);margin-bottom:6px;}
+.oracle-meta{font-size:11.5px;margin-bottom:12px;color:var(--dim);}
+.oracle-body{font-size:12.5px;line-height:1.86;color:#b8c1ca;min-height:140px;}
+.sec-h{color:var(--o);font-size:12px;margin:14px 0 4px;letter-spacing:.6px;text-shadow:0 0 8px rgba(255,89,0,.28);}
+.c-o{color:var(--o);text-shadow:0 0 7px rgba(255,89,0,.26);}
+.c-o2{color:var(--o2);}
+.c-g{color:var(--hi);}
+.ascii-cur{
+  display:inline-block;width:7px;height:13px;background:var(--o);
+  vertical-align:-2px;margin-left:2px;box-shadow:0 0 8px var(--o);
+  animation:curBlink .58s steps(2,end) infinite;
+}
+@keyframes curBlink{0%,100%{opacity:1;}50%{opacity:0;}}
+@media(max-width:520px){.grid2{grid-template-columns:1fr;}}
+.export-bar{
+  display:grid;grid-template-columns:1fr 1fr;gap:10px;
+  opacity:0;transform:translateY(8px);
+  transition:opacity .42s ease, transform .42s ease;
+}
+.export-bar.show{opacity:1;transform:translateY(0);}
+.exp-btn{
+  position:relative;display:flex;align-items:center;justify-content:center;gap:8px;
+  padding:11px 12px;font-family:inherit;font-size:12.5px;letter-spacing:.8px;
+  cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--hi);
+  transition:border-color .2s, background .2s, transform .12s, box-shadow .2s;
+}
+.exp-btn::before{content:"";position:absolute;top:-1px;left:-1px;width:8px;height:8px;border-top:2px solid var(--o);border-left:2px solid var(--o);}
+.exp-btn::after{content:"";position:absolute;bottom:-1px;right:-1px;width:8px;height:8px;border-bottom:2px solid var(--o);border-right:2px solid var(--o);}
+.exp-btn.primary{
+  background:linear-gradient(180deg,rgba(255,89,0,.20) 0%,rgba(255,89,0,.08) 100%);
+  border-color:rgba(255,89,0,.68);color:#fff;
+  box-shadow:0 0 16px rgba(255,89,0,.14);
+}
+.exp-btn:active{transform:scale(.98);border-color:var(--o);}
+.exp-btn:disabled{opacity:.55;cursor:wait;}
+.exp-btn .ico{color:var(--o);font-size:13px;line-height:1;}
+.exp-sub{display:block;font-size:10px;color:var(--dim);margin-top:2px;letter-spacing:.3px;}
+.exp-btn.primary .exp-sub{color:rgba(255,190,145,.82);}
+.exp-txt{text-align:left;line-height:1.25;}
+.exp-modal{
+  position:fixed;inset:0;z-index:100;background:rgba(2,3,6,.92);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  display:none;flex-direction:column;align-items:center;justify-content:center;
+  padding:16px;
+}
+.exp-modal.open{display:flex;}
+.exp-dialog{
+  width:100%;max-width:440px;max-height:92vh;
+  background:#07090d;border:1px solid rgba(255,89,0,.48);
+  display:flex;flex-direction:column;overflow:hidden;
+  box-shadow:0 18px 60px rgba(0,0,0,.85), 0 0 28px rgba(255,89,0,.16);
+}
+.exp-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:11px 14px;border-bottom:1px solid var(--line);background:#05070a;
+}
+.exp-head-title{font-size:12.5px;color:var(--hi);letter-spacing:.8px;}
+.exp-head-title span{color:var(--o);margin-right:6px;}
+.exp-close{
+  background:transparent;border:1px solid var(--line);color:var(--txt);
+  font-family:inherit;font-size:12px;padding:3px 9px;cursor:pointer;
+  white-space:nowrap;flex-shrink:0;
+}
+.exp-close:active{border-color:var(--o);color:var(--o);}
+.exp-preview{
+  flex:1;min-height:180px;overflow:auto;padding:14px;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+  background:radial-gradient(circle at 50% 35%, #0c1018 0%, #030407 80%);
+}
+.exp-preview img{
+  max-width:100%;height:auto;display:block;
+  border:1px solid rgba(255,255,255,.12);
+  box-shadow:0 10px 34px rgba(0,0,0,.75);
+}
+.exp-preview.wall-mode img{
+  max-height:58vh;width:auto;border-radius:14px;
+  border:1px solid rgba(255,255,255,.18);
+}
+.exp-tip{
+  font-size:11px;color:var(--dim);text-align:center;
+  padding:8px 14px 2px;letter-spacing:.4px;
+}
+.exp-tip b{color:var(--o2);font-weight:400;}
+.exp-actions{
+  display:flex;gap:8px;padding:12px 14px 14px;
+  border-top:1px solid var(--line);background:#05070a;
+}
+.exp-actions button{
+  flex:1;padding:10px 10px;font-family:inherit;font-size:12px;letter-spacing:.6px;
+  cursor:pointer;border:1px solid var(--line);background:#0c1016;color:var(--hi);
+}
+.exp-actions button.save-btn{
+  background:var(--o);border-color:var(--o2);color:#080a0e;font-weight:700;
+}
+.exp-actions button:active{transform:scale(.98);}
+.exp-toast{
+  position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(14px);
+  z-index:120;background:rgba(8,10,14,.94);color:var(--hi);
+  border:1px solid rgba(255,89,0,.68);padding:8px 16px;font-size:12px;
+  letter-spacing:.6px;opacity:0;pointer-events:none;
+  box-shadow:0 6px 24px rgba(0,0,0,.75);
+  transition:opacity .22s ease, transform .22s ease;
+}
+.exp-toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="brand" id="brandTxt">ASTRA GENESIS</div>
+  <div class="seed-tag" id="seedTag">0000-0000</div>
+</div>
+
+<div class="stage-wrap">
+  <canvas id="galCanvas"></canvas>
+  <div class="boot-scan" id="bootScan"></div>
+  <div class="hud-tl" id="hudTl">成熟期 · 28岁</div>
+  <div class="hud-tr" id="zoomRead">1.00x</div>
+  <div class="ctrls">
+    <button id="btnIn">+</button>
+    <button id="btnOut">-</button>
+    <button id="btnReset">复位</button>
+  </div>
+</div>
+
+<div class="gal-hero" id="galHero">
+  <div class="gal-hero-in">
+    <div class="gal-name-box">
+      <div class="gal-name" id="galName"></div>
+    </div>
+    <div class="gal-fortune">
+      <div class="fort-pill" id="fortPill"></div>
+      <div class="fort-note" id="fortNote"></div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="export-bar" id="exportBar">
+    <button class="exp-btn primary" id="btnExportWall" type="button">
+      <span class="ico">✦</span>
+      <span class="exp-txt">导出手机壁纸<span class="exp-sub">纯星系全屏 · 无界面</span></span>
+    </button>
+    <button class="exp-btn" id="btnExportLong" type="button">
+      <span class="ico">▤</span>
+      <span class="exp-txt">导出长图分享<span class="exp-sub">星系 + 命盘全书</span></span>
+    </button>
+  </div>
+
+  <div class="card" id="card1">
+    <div class="ctitle"><span>命盘档案</span><span id="birthLabel">1998-11-27</span></div>
+    <div class="grid2" id="matrixGrid"></div>
+  </div>
+
+  <div class="card" id="card2">
+    <div class="ctitle"><span>身心状态</span><span id="bioLabel">72 BPM · 98%</span></div>
+    <div id="psychoBars"></div>
+  </div>
+
+  <div class="card" id="card3">
+    <div class="ctitle"><span>星系命书</span><span id="ageTag">28岁</span></div>
+    <div class="oracle-title" id="oTitle"></div>
+    <div class="oracle-meta" id="oMeta"></div>
+    <div class="oracle-body" id="oBody"></div>
+  </div>
+</div>
+
+<div class="exp-modal" id="expModal" role="dialog" aria-modal="true">
+  <div class="exp-dialog">
+    <div class="exp-head">
+      <div class="exp-head-title"><span id="expHeadTag">EXPORT</span><b id="expHeadTitle" style="font-weight:400;">高清导出预览</b></div>
+      <button class="exp-close" id="expCloseBtn" type="button">关闭 ×</button>
+    </div>
+    <div class="exp-preview" id="expPreview">
+      <img id="expImg" alt="ASTRA GENESIS 导出预览">
+    </div>
+    <div class="exp-tip" id="expTip">提示：点击下方下载，或在微信/iOS中<b>长按图片保存相册</b></div>
+    <div class="exp-actions">
+      <button class="save-btn" id="expDownloadBtn" type="button">保存到本地</button>
+      <button id="expShareBtn" type="button" style="display:none;">系统分享</button>
+    </div>
+  </div>
+</div>
+<div class="exp-toast" id="expToast"></div>
+
+<script>
+(function(){
+  function b64uDecode(s){
+    s = s.replace(/-/g, '+').replace(/_/g, '/');
+    while (s.length % 4) s += '=';
+    const bin = atob(s);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  let cfg = {
+    seedInt: 0x57080EC5, seedDisp: '5708-0EC5', galSeed: 0.417, variety: 0.62,
+    palHue: 0.56, palMode: 1, count: 5, closure: 1, twist: 2.65,
+    rot: 0.25, tilt: -0.32, form: [0.18, 0.35, 0.12, 0.88],
+    nodes: [
+      [0.0, 0.0, 0.14, 1.05], [0.42, 0.28, 0.11, 0.82],
+      [-0.38, 0.34, 0.10, 0.74], [-0.22, -0.52, 0.12, 0.88],
+      [0.54, -0.36, 0.09, 0.68], [0.0, 0.0, 0.05, 0.0]
+    ],
+    parents: [0, 0, 0, 1, 2, 0],
+    bends: [0.0, 0.42, -0.38, 0.55, -0.30, 0.0],
+    by: 1998, bm: 11, bd: 27, hrBpm: 72, spo2: 98.0, physio: null
+  };
+
+  const rawHash = (location.hash || '').replace(/^#/, '') || (new URLSearchParams(location.search).get('d') || '');
+  if (rawHash && !rawHash.includes('.') && rawHash.length >= 40) {
+    try {
+      const b = b64uDecode(rawHash);
+      if (b.length >= 31) {
+        const seedInt = (((b[0] << 24) | (b[1] << 16) | (b[2] << 8) | b[3]) >>> 0);
+        const hex8 = seedInt.toString(16).toUpperCase().padStart(8, '0');
+        const galSeed = ((b[4] << 8) | b[5]) / 65535.0;
+        const variety = b[6] / 255.0;
+        const palHue = b[7] / 255.0;
+        const meta = b[8];
+        const palMode = (meta >> 6) & 3;
+        const count = Math.max(2, Math.min(6, (meta >> 3) & 7));
+        const closure = (meta & 7) - 1;
+        const twist = (b[9] / 255.0) * 12.8 - 6.4;
+        const rot = (b[10] / 255.0) * 6.4 - 3.2;
+        const tilt = (b[11] / 255.0) * 6.4 - 3.2;
+        const form = [b[12]/255.0, b[13]/255.0, b[14]/255.0, 0.40 + 0.60*(b[15]/255.0)];
+        const by = 1900 + b[16], bm = Math.max(1, Math.min(12, b[17])), bd = Math.max(1, Math.min(31, b[18]));
+        const hrBpm = Math.max(45, Math.min(180, b[19] || 72));
+        const spo2 = Math.max(80, Math.min(100, 80.0 + b[20] / 10.0));
+        const hasP = b[21] > 0;
+        const physio = hasP ? [b[21]/100, b[22]/100, b[23]/100, b[24]/100, b[25]/100, b[26]/100] : null;
+        const nodes = [], parents = [], bends = [];
+        for (let i = 0; i < 6; i++) {
+          const off = 27 + i * 4;
+          if (i < count && off + 3 < b.length) {
+            const w = (((b[off] << 24) | (b[off+1] << 16) | (b[off+2] << 8) | b[off+3]) >>> 0);
+            const nx = ((w >>> 25) & 127) / 127.0 * 2.2 - 1.1;
+            const nz = ((w >>> 18) & 127) / 127.0 * 2.2 - 1.1;
+            const nw = ((w >>> 12) & 63) / 63.0 * 0.45;
+            const nm = ((w >>> 6) & 63) / 63.0 * 2.2;
+            const par = (w >>> 3) & 7;
+            const bnd = (w & 7) / 7.0 * 1.8 - 0.9;
+            nodes.push([nx, nz, Math.max(0.025, nw), nm]);
+            parents.push(par);
+            bends.push(bnd);
+          } else {
+            nodes.push([0, 0, 0.05, 0]); parents.push(0); bends.push(0);
+          }
+        }
+        cfg = {
+          seedInt, seedDisp: hex8.slice(0,4) + '-' + hex8.slice(4,8), galSeed, variety,
+          palHue, palMode, count, closure, twist, rot, tilt, form,
+          nodes, parents, bends, by, bm, bd, hrBpm, spo2, physio
+        };
+      }
+    } catch (e) {}
+  }
+
+  // East-West Divination Engine
+  const STEMS = ['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
+  const BRANCHES = ['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
+  const ZODIAC_CN = ['鼠','牛','虎','兔','龙','蛇','马','羊','猴','鸡','狗','猪'];
+  const STEM_ELEM = ['木','木','火','火','土','土','金','金','水','水'];
+  const ELEM_TRAIT = {
+    '木':['舒展生发、富于理想与审美直觉','水'],
+    '火':['炽烈通透、极富感染力与行动魄力','木'],
+    '土':['厚重沉稳、擅于统筹与长期建构','火'],
+    '金':['果决清朗、追求秩序与极致精度','土'],
+    '水':['灵动深邃、洞察敏锐且具共情天赋','金'],
+  };
+  const WEST_SIGNS = [
+    [1,20,'摩羯座','土象','土星','冷静克制、以时间为杠杆筑起长期秩序'],
+    [2,19,'水瓶座','风象','天王星','独立超前、天然拒绝平庸并钟情未来叙事'],
+    [3,21,'双鱼座','水象','海王星','浪漫通感、能从细微波动里捕捉梦境与诗意'],
+    [4,20,'白羊座','火象','火星','赤诚果敢、以先发破局点燃未知的荒原'],
+    [5,21,'金牛座','土象','金星','沉稳笃定、对质感与美学怀有持久的执着'],
+    [6,21,'双子座','风象','水星','机敏多维、思维在多重语境间轻盈跃迁'],
+    [7,23,'巨蟹座','水象','月亮','温润念旧、以细腻直觉守护内在的精神港湾'],
+    [8,23,'狮子座','火象','太阳','光芒炽盛、天生具备舞台引力与担当气场'],
+    [9,23,'处女座','土象','水星','澄明克制、擅于从混沌中提炼秩序与微光'],
+    [10,23,'天秤座','风象','金星','优雅中和、总在张力两端找到最和谐的黄金比例'],
+    [11,22,'天蝎座','水象','冥王星','深邃专注、拥有洞穿表象与浴火重生的意志'],
+    [12,22,'射手座','火象','木星','辽阔坦荡、灵魂永远向着远方与更高维度奔赴'],
+  ];
+  const LIFE_PATH = {
+    1:['拓荒者','主宰自我开局，宜主动立项、以原创破局'],
+    2:['调和者','擅长倾听与共振，贵人缘与协作能量极强'],
+    3:['造梦者','表达欲与艺术灵气旺盛，创意是最大财富'],
+    4:['筑基者','以系统思维把灵感落地，越沉心越见复利'],
+    5:['破界者','天生属于变化与远行，跨界融合常生奇机'],
+    6:['守望者','审美与责任感并重，能把微小日常点化成光'],
+    7:['求道者','直觉与哲思深厚，独处沉淀往往孕育顿悟'],
+    8:['掌局者','具备资源整合与宏观视野，格局越大越从容'],
+    9:['渡航者','包容博大、具理想主义召唤，常能照亮他人'],
+    11:['灵光启迪者','高敏感主宰数，直觉频率极高，易成灵感导体'],
+    22:['宏图建筑师','大师数格局，兼具浪漫愿景与庞大落地力'],
+    33:['星海治愈者','稀缺共情主宰数，以温度与美学化解冲突'],
+  };
+  const ZIWEI_STARS = [
+    ['紫微星','帝星坐命，自带定盘气场，大事临头反见沉着'],
+    ['天机星','智星入垣，思虑灵动，极擅以巧破千钧'],
+    ['太阳星','光耀中天，慷慨坦荡，愈主动发声愈得回响'],
+    ['武曲星','刚毅果断，行动力如金石掷地，重承诺讲效率'],
+    ['天同星','温润福星，心境宽和，能以柔克刚化解焦灼'],
+    ['廉贞星','次桃花与才华之星，审美锐利，自带独特磁场'],
+    ['天府星','库星稳守，兼容并蓄，擅于积蓄势能后发制人'],
+    ['太阴星','月华清辉，情感细腻而内心澄明，宜静水深流'],
+    ['贪狼星','欲望与好奇心并驱，多才多艺，越跨界越生彩'],
+    ['巨门星','洞察幽微，言辞具穿透力，擅于切中问题核心'],
+    ['天相星','印星护持，注重分寸与体面，天然赢得信赖'],
+    ['天梁星','荫星相随，有长者风范与逢凶化吉的稳健底气'],
+    ['七杀星','将星独行，敢于直面风浪，转折期常现破格飞跃'],
+    ['破军星','先破后立，革新魄力十足，旧局瓦解处即是新章'],
+  ];
+  const QIMEN_GONG = ['坎一宫','坤二宫','震三宫','巽四宫','乾六宫','兑七宫','艮八宫','离九宫'];
+  const QIMEN_MEN = [
+    ['开门','利启动新计划、公开亮相与跨界合作'],
+    ['休门','利休养生息、修复心绪与沉淀长期关系'],
+    ['生门','利积累资源、作品变现与稳步扩张'],
+    ['伤门','宜收锋敛芒、把冲动转为专注攻坚'],
+    ['杜门','利闭关深研、技术打磨与隐藏蓄力'],
+    ['景门','利创意绽放、视觉表达与人际声望'],
+    ['惊门','宜听从第一直觉、在变动中迅速校准'],
+  ];
+  const TAROT_MAJOR = [
+    ['0 愚者','轻装跃入新轨道，保持松弛与好奇心'],
+    ['I 魔术师','你手中已握齐所需元素，此刻宜果断显化'],
+    ['II 女祭司','答案藏在静默与直觉里，勿急于向外索求'],
+    ['III 皇后','丰盛与美学滋养期，灵感与善意会自然汇聚'],
+    ['IV 皇帝','建立清晰边界与节奏，秩序将护航你的野心'],
+    ['V 教皇','向经典或良师借力，传统智慧会给你新解'],
+    ['VI 恋人','面对重要抉择时，选择最令灵魂共振的那一端'],
+    ['VII 战车','收束分散的念头，全速推进即可突破瓶颈'],
+    ['VIII 力量','真正的掌控是温柔的笃定，而非用力过猛'],
+    ['IX 隐者','短暂抽离喧嚣，独处的一盏灯将照清长路'],
+    ['X 命运之轮','周期正在悄然转向，顺势而为比硬抗更省力'],
+    ['XI 正义','因果清晰显现，坦诚与平衡会带来长久回报'],
+    ['XIV 节制','把看似对立的两端调和融合，奇迹生于中道'],
+    ['XVII 星星','希望与灵感被重新点亮，请相信长远的星轨'],
+    ['XVIII 月亮','迷雾之下潜藏深层直觉，慢一步看清潮汐'],
+    ['XIX 太阳','明朗通透的高光阶段，大方展示你的真实光芒'],
+    ['XXI 世界','一轮完整周期即将圆满，准备迎接更高维的启程'],
+  ];
+  const ELEM_BRIDGE = {
+    '木|风象':'木气生发与风象灵动同频，灵感如春风过野、源源不绝',
+    '木|水象':'水润苍木、情感与创造力彼此滋养，作品自带温润生命力',
+    '火|火象':'双火相映、星核炽烈，行动魄力与舞台感染力加倍放大',
+    '火|风象':'风助火势、观念与表达极具穿透力，易在人群中成为焦点',
+    '土|土象':'厚土载星、沉静笃定，具备把宏大设想落地成现实的罕见定力',
+    '土|火象':'火生厚土、热忱与务实并济，既能仰望星海亦能步步为营',
+    '金|风象':'金风清朗、逻辑与审美高度统一，言语和品味皆锋利克制',
+    '金|土象':'土生精金、格局严谨稳健，愈经时间打磨愈显稀缺价值',
+    '水|水象':'星海同潮、共情力与艺术直觉深不见底，梦境常含启示',
+    '水|风象':'风行水上、思想轻盈通透，总能以独特视角洞见未见之境',
+  };
+
+  function calcAge(y, m, d){
+    const t = new Date();
+    let a = t.getFullYear() - y - ((t.getMonth()+1 < m || (t.getMonth()+1 === m && t.getDate() < d)) ? 1 : 0);
+    return Math.max(1, Math.min(100, a));
+  }
+  function calcBazi(y, m, d){
+    const yOff = ((y - 1984) % 60 + 60) % 60;
+    const ys = yOff % 10, yb = yOff % 12;
+    const mb = (m + 1) % 12;
+    const ms = ((ys % 5) * 2 + 2 + (m - 1)) % 10;
+    const days = Math.floor((Date.UTC(y, m - 1, d) - Date.UTC(1900, 0, 31)) / 86400000);
+    const dIdx = ((days + 40) % 60 + 60) % 60;
+    const ds = dIdx % 10, db = dIdx % 12;
+    const dayElem = STEM_ELEM[ds];
+    const [trait, support] = ELEM_TRAIT[dayElem];
+    return {
+      year_gz: STEMS[ys]+BRANCHES[yb], month_gz: STEMS[ms]+BRANCHES[mb], day_gz: STEMS[ds]+BRANCHES[db],
+      zodiac: ZODIAC_CN[yb], day_master: STEMS[ds]+dayElem, day_elem: dayElem, support, trait
+    };
+  }
+  function calcWest(m, d){
+    for (const s of WEST_SIGNS){
+      if (m < s[0] || (m === s[0] && d < s[1])) return {name:s[2], elem:s[3], ruler:s[4], desc:s[5]};
+    }
+    return {name:'摩羯座', elem:'土象', ruler:'土星', desc:'冷静克制、以时间为杠杆筑起长期秩序'};
+  }
+  function calcLifeNum(y, m, d){
+    const str = String(y).padStart(4,'0') + String(m).padStart(2,'0') + String(d).padStart(2,'0');
+    let s = [...str].reduce((a,c)=>a+Number(c),0);
+    while (s > 9 && s !== 11 && s !== 22 && s !== 33) s = [...String(s)].reduce((a,c)=>a+Number(c),0);
+    const lp = LIFE_PATH[s] || LIFE_PATH[9];
+    return {num:s, name:lp[0], desc:lp[1]};
+  }
+  function analyzeFace(p){
+    if (!p) return {live:false, shape_cn:'金水兼形', face_elem:'水', sym_pct:92, desc_cn:'轮廓匀称、三停均衡，眉宇间自带沉静气度', desc_west:'上升气质偏向澄澈内敛，予人温和而稳定的第一印象'};
+    const [ratio, eye, mid, low, mth, sym] = p;
+    let shape_cn='土形端厚脸', face_elem='土';
+    if (ratio >= 1.34) { shape_cn='木形修长脸'; face_elem='木'; }
+    else if (ratio <= 1.13) { shape_cn='水形圆润脸'; face_elem='水'; }
+    else if (mth >= 0.37 && eye >= 0.36) { shape_cn='金形方正脸'; face_elem='金'; }
+    else if (mid >= 0.24) { shape_cn='火形明锐脸'; face_elem='火'; }
+    const ting = mid >= 0.24 ? '中停饱满（中年行动力与事业格局突出）' : (low >= 0.22 ? '下停敦实（根基稳健、贵人与晚景绵长）' : '上停开阔（早慧灵敏、思考与直觉领跑）');
+    const sym_pct = Math.round(Math.max(72, Math.min(99, 74 + sym * 25)));
+    const eye_d = eye >= 0.36 ? '眼距舒展、胸怀开阔' : '双目聚神、专注穿透力强';
+    const mth_d = mth >= 0.35 ? '唇线明朗、表达具感染力' : '口形含蓄、言出必慎而重诺';
+    const wasc = {'木':'上升气质带有风象与木星的舒展灵气，思想独立','火':'上升气质自带火象锋芒，目光笃定而富有号召力','土':'上升气质沉着如土象守护，令人感到可靠与安稳','金':'上升气质清朗利落，审美品位与秩序感鲜明','水':'上升气质温润通透如水象月华，极具亲和与共情磁场'}[face_elem];
+    return {live:true, shape_cn, face_elem, sym_pct, desc_cn:`${ting}，${eye_d}，${mth_d}`, desc_west:wasc};
+  }
+
+  const age = calcAge(cfg.by, cfg.bm, cfg.bd);
+  const stageCn = age < 23 ? '形成期' : (age <= 55 ? '成熟期' : (age <= 78 ? '暮金期' : '遗迹期'));
+  const birthStr = `${String(cfg.by).padStart(4,'0')}-${String(cfg.bm).padStart(2,'0')}-${String(cfg.bd).padStart(2,'0')}`;
+  const bz = calcBazi(cfg.by, cfg.bm, cfg.bd);
+  const ws = calcWest(cfg.bm, cfg.bd);
+  const lp = calcLifeNum(cfg.by, cfg.bm, cfg.bd);
+  const fp = analyzeFace(cfg.physio);
+  const zw = ZIWEI_STARS[(cfg.bm * 3 + cfg.bd + (cfg.seedInt % 3)) % ZIWEI_STARS.length];
+  const todayOrd = Math.floor(Date.now() / 86400000);
+  const qmSeed = cfg.by + cfg.bm * 7 + cfg.bd * 13 + todayOrd;
+  const qmGong = QIMEN_GONG[qmSeed % QIMEN_GONG.length];
+  const qmMen = QIMEN_MEN[Math.floor(qmSeed / 3) % QIMEN_MEN.length];
+  const tMain = TAROT_MAJOR[(lp.num + cfg.bm + cfg.bd) % TAROT_MAJOR.length];
+  const tFlow = TAROT_MAJOR[(todayOrd + cfg.bd + (cfg.seedInt % 17)) % TAROT_MAJOR.length];
+  const bridgeKey = `${bz.day_elem}|${ws.elem}`;
+  const bridge = ELEM_BRIDGE[bridgeKey] || `东方${bz.day_elem}气与西方${ws.elem}交错共振，形成刚柔相济的独特星格`;
+
+  const hrArousal = Math.max(0, Math.min(1, (cfg.hrBpm - 58) / 52));
+  const stress = Math.max(0.08, Math.min(0.96, 0.16 + 0.58 * hrArousal));
+  const calm = Math.max(0.05, Math.min(0.98, 1 - stress * 0.85));
+  const o2N = Math.max(0, Math.min(1, (cfg.spo2 - 85) / 15));
+  const symN = Math.max(0, Math.min(1, (fp.sym_pct - 70) / 30));
+  const moon = ((Date.now() / 86400000) + 3.2) % 29.530588 / 29.530588;
+  const vitality = Math.max(0.25, Math.min(0.98, 0.45 * o2N + 0.35 * (1 - Math.abs(cfg.hrBpm - 72)/65) + 0.2 * (ELEM_BRIDGE[bridgeKey] ? 0.85 : 0.62)));
+  const flow = Math.max(0.20, Math.min(0.98, 0.45 * calm + 0.30 * symN + 0.25 * (fp.live ? 0.92 : 0.55)));
+  const qi = Math.max(0.30, Math.min(0.99, (ELEM_BRIDGE[bridgeKey] ? 0.78 : 0.64) + 0.12 * symN + 0.08 * Math.sin(moon * Math.PI)));
+
+  // Curated Poetic Galaxy Naming + Fortune Rating Engine (100% pixel_zh.woff2 glyph-covered)
+  const GALAXY_NAMES = {
+    '木': ['苍风星海','春野微光','清微天宇','澄风星轨','幽微星海','苍野星轮','天风微光','灵光星海'],
+    '火': ['炽阳天宇','赤阳星轮','离明光轮','灼华星海','烈阳星轨','炽光微光','离火星海','明朗天宇'],
+    '土': ['太宇星海','沉星微光','天府光轮','苍野星轨','宏图天宇','星宇微光','太宇光轮','守望星海'],
+    '金': ['太白星海','精金光轮','锋芒星轨','天衡天宇','素光星海','清锋星轮','金石微光','乾金星海'],
+    '水': ['潮汐星海','月华天宇','太阴星轨','幽海微光','深海星轮','澄海星轨','汐光天宇','水月星海'],
+  };
+  const MEN_FORT = {
+    '开门': ['启新破局', 8],
+    '休门': ['静养蓄能', 4],
+    '生门': ['聚财生发', 10],
+    '伤门': ['锋芒攻坚', 2],
+    '杜门': ['深研藏锋', 3],
+    '景门': ['高光绽放', 9],
+    '惊门': ['顺势转机', 5],
+  };
+  const namePool = GALAXY_NAMES[bz.day_elem] || GALAXY_NAMES['火'];
+  const galNameStr = namePool[((cfg.seedInt >>> 3) + cfg.bd + cfg.count) % namePool.length];
+  const menInfo = MEN_FORT[qmMen[0]] || ['顺势显化', 6];
+  const fortScore = Math.round(Math.max(58, Math.min(99,
+    (qi * 0.42 + flow * 0.28 + vitality * 0.30) * 86 + menInfo[1] + (ELEM_BRIDGE[bridgeKey] ? 5 : 0)
+  )));
+  const fortTier = fortScore >= 86 ? '大吉' : (fortScore >= 76 ? '上吉' : (fortScore >= 66 ? '中吉' : '蓄势'));
+  const fortPillStr = `运势 · ${fortTier}`;
+  const fortNoteStr = `${qmMen[0]} · ${menInfo[0]}`;
+  document.title = `${galNameStr} · ASTRA GENESIS`;
+
+  // ASCII Scramble + Typewriter Reveal Engine (strictly Orange + Grey palette)
+  const ASCII_GLYPHS = '!@#$%&*?^~+=<>|/';
+  function scrambleReveal(el, finalText, delayMs, durMs){
+    const chars = [...finalText];
+    el.textContent = '';
+    setTimeout(() => {
+      const t0 = performance.now();
+      function step(now){
+        const p = Math.min(1, (now - t0) / Math.max(120, durMs));
+        const locked = Math.floor(p * chars.length);
+        let s = '';
+        for (let i = 0; i < chars.length; i++){
+          if (i < locked) s += chars[i];
+          else if (i <= locked + 2) s += ASCII_GLYPHS[Math.floor(Math.random() * ASCII_GLYPHS.length)];
+          else break;
+        }
+        el.textContent = s;
+        if (p < 1) requestAnimationFrame(step);
+        else el.textContent = finalText;
+      }
+      requestAnimationFrame(step);
+    }, delayMs);
+  }
+
+  // Strictly Orange + Grey values
+  const matrixData = [
+    ['八字四柱', `${bz.year_gz} ${bz.month_gz} ${bz.day_gz} (${bz.day_master})`, 'c-o'],
+    ['紫微奇门', `${zw[0]} · ${qmGong}`, 'c-o2'],
+    ['占星灵数', `${ws.name} · ${ws.elem} · 灵数${lp.num}`, 'c-g'],
+    ['塔罗八门', `${tMain[0]} · ${qmMen[0]}`, 'c-g'],
+    ['面相原型', `${fp.shape_cn} · ${lp.name}`, 'c-o'],
+    ['对称喜用', `${fp.sym_pct}% · 五行${bz.support}`, 'c-o2'],
+  ];
+  const mGrid = document.getElementById('matrixGrid');
+  mGrid.innerHTML = matrixData.map(([k, , cls], idx) =>
+    `<div class="kv"><span>${k}</span><span class="${cls}" id="mv${idx}"></span></div>`
+  ).join('');
+
+  const psychoData = [
+    ['压力熵', stress], ['静心度', calm], ['五行生机', vitality], ['心流指数', flow], ['气场共振', qi]
+  ];
+  const pBars = document.getElementById('psychoBars');
+  pBars.innerHTML = psychoData.map(([l], idx) =>
+    `<div class="bar-row"><span class="lbl">${l}</span><div class="trk"><div class="fil" id="bf${idx}"></div></div><span class="val" id="bv${idx}">0%</span></div>`
+  ).join('');
+
+  // Structured oracle segments for clean ASCII typewriter with Orange/Grey coloring
+  const oracleBlocks = [
+    { head: '观象定盘', segs: [
+      ['观象对象 ', ''], [`${birthStr}（${age}岁）`, 'c-o'], ['，天体指纹 ', ''], [cfg.seedDisp, 'c-o'],
+      ['，心律 ', ''], [`${Math.round(cfg.hrBpm)} BPM`, 'c-o'], [`。${fp.live ? '面相实测' : '面相推演'} `, ''],
+      [fp.shape_cn, 'c-o'], ['（对称度 ', ''], [`${fp.sym_pct}%`, 'c-o'], ['）：', ''],
+      [fp.desc_cn, 'c-o2'], ['；', ''], [fp.desc_west, 'c-g'], ['。', '']
+    ]},
+    { head: '性格本源', segs: [
+      ['八字日主 ', ''], [bz.day_master, 'c-o'], [`（${bz.trait}），紫微主星 `, ''], [zw[0], 'c-o2'],
+      [`（${zw[1]}）；太阳落 `, ''], [`${ws.name}（${ws.elem} · ${ws.ruler}）`, 'c-g'],
+      [`，${ws.desc}，生命灵数 `, ''], [`${lp.num}号「${lp.name}」`, 'c-g'], [`（${lp.desc}）。${bridge}。`, '']
+    ]},
+    { head: '运势推演', segs: [
+      ['奇门落 ', ''], [`${qmGong} · ${qmMen[0]}`, 'c-o'], [`（${qmMen[1]}），五行喜用 `, ''], [bz.support, 'c-o2'],
+      ['；塔罗本命 ', ''], [tMain[0], 'c-g'], [`（${tMain[1]}），流运指引 `, ''], [tFlow[0], 'c-g'], [`（${tFlow[1]}）。`, '']
+    ]},
+    { head: '星图箴言', segs: [
+      ['以 ', ''], [`${bz.day_master}与${zw[0]}`, 'c-o'], [' 为骨，以 ', ''], [`${ws.name}与${tMain[0]}`, 'c-g'],
+      [' 为翼。顺应 ', ''], [qmMen[0], 'c-o2'], [' 之势，借 ', ''], [tFlow[0], 'c-g'], [' 轻装前行，在专属星轨上稳步显化。', '']
+    ]}
+  ];
+
+  // Build flat typing queue for oracle body
+  const oBody = document.getElementById('oBody');
+  const queue = [];
+  oracleBlocks.forEach(blk => {
+    const hDiv = document.createElement('div');
+    hDiv.className = 'sec-h';
+    oBody.appendChild(hDiv);
+    for (const ch of blk.head) queue.push({ el: hDiv, ch });
+    const pDiv = document.createElement('div');
+    oBody.appendChild(pDiv);
+    blk.segs.forEach(([txt, cls]) => {
+      const sp = document.createElement('span');
+      if (cls) sp.className = cls;
+      pDiv.appendChild(sp);
+      for (const ch of txt) queue.push({ el: sp, ch });
+    });
+  });
+
+  const cursorEl = document.createElement('span');
+  cursorEl.className = 'ascii-cur';
+  let typeIdx = 0, typeDone = false;
+  function finishOracleInstant(){
+    if (typeDone) return;
+    while (typeIdx < queue.length){
+      const it = queue[typeIdx++];
+      it.el.textContent += it.ch;
+    }
+    typeDone = true;
+    cursorEl.remove();
+  }
+  document.getElementById('card3').addEventListener('click', finishOracleInstant);
+
+  function startOracleTypewriter(){
+    let lastT = performance.now(), carry = 0;
+    function tick(now){
+      if (typeDone) return;
+      const dt = Math.min(80, now - lastT);
+      lastT = now;
+      carry += dt * 0.085; // ~85 chars/sec crisp rhythmic ASCII typing
+      const stepN = Math.floor(carry);
+      if (stepN > 0){
+        carry -= stepN;
+        for (let k = 0; k < stepN && typeIdx < queue.length; k++){
+          const it = queue[typeIdx++];
+          it.el.textContent += it.ch;
+        }
+        if (typeIdx < queue.length){
+          const curItem = queue[typeIdx];
+          curItem.el.parentNode.appendChild(cursorEl);
+        }
+      }
+      if (typeIdx >= queue.length){
+        typeDone = true;
+        setTimeout(() => cursorEl.remove(), 900);
+        return;
+      }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  // Trigger staged cinema boot sequence
+  document.getElementById('birthLabel').textContent = birthStr;
+  document.getElementById('ageTag').textContent = `${age}岁`;
+  document.getElementById('bioLabel').textContent = `${Math.round(cfg.hrBpm)} BPM · ${cfg.spo2.toFixed(0)}%`;
+
+  function runEntryAnimations(){
+    // 1. Fast fade-in of WebGL galaxy + orange scanline sweep
+    requestAnimationFrame(() => {
+      document.getElementById('galCanvas').classList.add('show');
+      document.getElementById('bootScan').classList.add('run');
+    });
+    // 2. Prominent Galaxy Name Hero + Fortune Badge + Top HUD ASCII scramble decode
+    scrambleReveal(document.getElementById('brandTxt'), 'ASTRA GENESIS', 60, 380);
+    scrambleReveal(document.getElementById('seedTag'), cfg.seedDisp, 110, 360);
+    scrambleReveal(document.getElementById('hudTl'), `${stageCn} · ${age}岁`, 150, 360);
+    setTimeout(() => {
+      document.getElementById('galHero').classList.add('show');
+      scrambleReveal(document.getElementById('galName'), galNameStr, 0, 420);
+      scrambleReveal(document.getElementById('fortPill'), fortPillStr, 90, 340);
+      scrambleReveal(document.getElementById('fortNote'), fortNoteStr, 170, 320);
+    }, 120);
+    setTimeout(() => {
+      const eb = document.getElementById('exportBar');
+      if (eb) eb.classList.add('show');
+    }, 170);
+    // 3. Staggered cards + matrix scramble + animated pixel bars + oracle typewriter
+    setTimeout(() => {
+      document.getElementById('card1').classList.add('show');
+      matrixData.forEach(([, val], idx) => scrambleReveal(document.getElementById(`mv${idx}`), val, idx * 75, 340));
+    }, 220);
+    setTimeout(() => {
+      document.getElementById('card2').classList.add('show');
+      psychoData.forEach(([, val], idx) => {
+        const pct = Math.round(val * 100);
+        setTimeout(() => {
+          document.getElementById(`bf${idx}`).style.width = pct + '%';
+          scrambleReveal(document.getElementById(`bv${idx}`), pct + '%', 0, 360);
+        }, idx * 80);
+      });
+    }, 420);
+    setTimeout(() => {
+      document.getElementById('card3').classList.add('show');
+      scrambleReveal(document.getElementById('oTitle'), `${bz.day_master} × ${ws.name}`, 0, 320);
+      const oMeta = document.getElementById('oMeta');
+      oMeta.innerHTML = `<span class="c-o">${birthStr} · 属${bz.zodiac}</span> · <span class="c-o2">${bz.year_gz}年 ${bz.month_gz}月 ${bz.day_gz}日</span> · <span class="c-g">${ws.name} · 灵数${lp.num}</span>`;
+      startOracleTypewriter();
+    }, 620);
+  }
+
+  // Ultra-Stable High-Precision Mobile WebGL Volumetric Galaxy
+  const canvas = document.getElementById('galCanvas');
+  const zoomRead = document.getElementById('zoomRead');
+
+  const ageU = Math.max(0, Math.min(1, (age - 1) / 99));
+  function ss(e0, e1, x){ const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0))); return t*t*(3-2*t); }
+  const wProto = 1 - ss(0.08, 0.30, ageU);
+  const wPrime = ss(0.10, 0.30, ageU) * (1 - ss(0.46, 0.66, ageU));
+  const wAutumn = ss(0.44, 0.64, ageU) * (1 - ss(0.76, 0.94, ageU));
+  const wRelic = ss(0.72, 0.96, ageU);
+  const wSum = Math.max(1e-4, wProto + wPrime + wAutumn + wRelic);
+  const np_ = wProto/wSum, nm_ = wPrime/wSum, na_ = wAutumn/wSum, nr_ = wRelic/wSum;
+  const lifeXZ = Math.max(0.55, Math.min(1.75, 0.76*np_ + 1.00*nm_ + 1.18*na_ + 1.32*nr_));
+  const lifeY = Math.max(0.55, Math.min(1.90, 1.12*np_ + 0.86*nm_ + 1.08*na_ + 1.42*nr_));
+  const lifeTw = 0.90*np_ - 0.35*na_ - 0.95*nr_;
+  const shiftedHue = ((cfg.palHue - 0.18 + 0.44 * ageU + 0.04 * Math.sin(ageU * Math.PI * 2)) % 1 + 1) % 1;
+  const formX = Math.max(0, Math.min(0.92, cfg.form[0]*(1-0.7*wProto) + 0.48*wAutumn + 0.68*wRelic));
+  const formY = Math.max(0, Math.min(0.95, cfg.form[1] + 0.42*wPrime - 0.25*wProto - 0.20*wRelic));
+  const formZ = Math.max(0, Math.min(0.95, cfg.form[2] + 0.58*wProto - 0.15*wPrime + 0.12*wRelic));
+
+  const DEF_DIST = 1.95;
+  let yaw = 0.0, pitch = 0.42, dist = DEF_DIST, vYaw = 0.0020, vPitch = 0;
+  let dragging = false, lastX = 0, lastY = 0, pinchDist = 0, lastTap = 0;
+  function setDist(nd){
+    dist = Math.max(0.95, Math.min(4.6, nd));
+    zoomRead.textContent = `${(DEF_DIST / dist).toFixed(2)}x`;
+  }
+  document.getElementById('btnIn').onclick = () => setDist(dist * 0.82);
+  document.getElementById('btnOut').onclick = () => setDist(dist * 1.22);
+  document.getElementById('btnReset').onclick = () => { yaw = 0.0; pitch = 0.42; setDist(DEF_DIST); };
+  canvas.addEventListener('pointerdown', e => {
+    const now = Date.now();
+    if (now - lastTap < 280){ yaw = 0.0; pitch = 0.42; setDist(DEF_DIST); }
+    lastTap = now; dragging = true; lastX = e.clientX; lastY = e.clientY;
+    try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    yaw += dx * 0.0085; pitch = Math.max(-1.42, Math.min(1.42, pitch + dy * 0.0085));
+    vYaw = dx * 0.0012; vPitch = dy * 0.0012;
+  });
+  canvas.addEventListener('pointerup', () => { dragging = false; });
+  canvas.addEventListener('pointercancel', () => { dragging = false; });
+  canvas.addEventListener('wheel', e => { e.preventDefault(); setDist(dist * (e.deltaY > 0 ? 1.09 : 0.92)); }, {passive:false});
+  canvas.addEventListener('touchstart', e => {
+    if (e.touches.length === 2){ dragging = false; pinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); }
+  }, {passive:true});
+  canvas.addEventListener('touchmove', e => {
+    if (e.touches.length === 2 && pinchDist > 0){
+      e.preventDefault();
+      const nd = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      if (nd > 4){ setDist(dist * (pinchDist / nd)); pinchDist = nd; }
+    }
+  }, {passive:false});
+
+  const VS = `attribute vec2 aPos; varying vec2 vUv; void main(){ vUv = aPos * 0.5 + 0.5; gl_Position = vec4(aPos, 0.0, 1.0); }`;
+  const FS = `
+precision highp float;
+uniform vec4 uResTime;
+uniform vec4 uCam;
+uniform vec4 uForm;
+uniform vec4 uPose;
+uniform vec4 uLife;
+uniform vec4 uMeta;
+uniform float uWall;
+uniform vec4 uNodes[6];
+uniform float uParents[6];
+uniform float uBends[6];
+
+float hash11(float p){ return fract(sin(p * 127.1 + 311.7) * 43758.5453); }
+float hash21(vec2 p){
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
+}
+float hash31(vec3 p){
+  p = fract(p * 0.3183099 + vec3(0.11, 0.17, 0.13));
+  p *= 17.0;
+  return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+}
+float vnoise(vec3 x){
+  vec3 i = floor(x), f = fract(x);
+  f = f*f*(3.0-2.0*f);
+  float n000 = hash31(i+vec3(0,0,0)), n100 = hash31(i+vec3(1,0,0));
+  float n010 = hash31(i+vec3(0,1,0)), n110 = hash31(i+vec3(1,1,0));
+  float n001 = hash31(i+vec3(0,0,1)), n101 = hash31(i+vec3(1,0,1));
+  float n011 = hash31(i+vec3(0,1,1)), n111 = hash31(i+vec3(1,1,1));
+  return mix(mix(mix(n000,n100,f.x), mix(n010,n110,f.x), f.y),
+             mix(mix(n001,n101,f.x), mix(n011,n111,f.x), f.y), f.z);
+}
+float fbm3b(vec3 p){
+  float f = 0.0, a = 0.6;
+  for(int i=0;i<2;i++){ f += a*vnoise(p); p = p*2.07 + vec3(4.1,-1.7,2.9); a *= 0.5; }
+  return f;
+}
+vec3 rotY(vec3 p, float a){ float c = cos(a), s = sin(a); return vec3(c*p.x + s*p.z, p.y, -s*p.x + c*p.z); }
+vec3 rotX(vec3 p, float a){ float c = cos(a), s = sin(a); return vec3(p.x, c*p.y - s*p.z, s*p.y + c*p.z); }
+vec2 rot2(vec2 p, float a){ float c = cos(a), s = sin(a); return vec2(c*p.x - s*p.y, s*p.x + c*p.y); }
+vec3 aces(vec3 x){ return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14), 0.0, 1.0); }
+vec3 spectralTint(float hue, float sat){
+  vec3 v = clamp(abs(fract(hue + vec3(0.0, 0.666667, 0.333333))*6.0 - 3.0) - 1.0, 0.0, 1.0);
+  v = v*v*(3.0 - 2.0*v);
+  return mix(vec3(1.0), v, sat);
+}
+// 1:1 port of TD galaxy.glsl toneAt() & chartColor() for authentic multi-role jewel particle colors
+vec3 toneAt(int role, float sat, float drift){
+  float base = uPose.z, variety = uMeta.y;
+  int mode = int(uPose.w + 0.5);
+  float hand = variety < 0.5 ? -1.0 : 1.0;
+  float off = -0.035;
+  if(mode == 1){
+    float opp = 0.41 + 0.15 * variety;
+    off = (role == 0) ? -0.024 : (role == 1 ? 0.046 : (role == 2 ? opp : opp - 0.069));
+  } else if(mode == 2){
+    off = hand * ((role == 0) ? -0.025 : (role == 1 ? 0.035 : (role == 2 ? 0.070 : 0.36 + 0.07 * variety)));
+    sat *= 0.77; drift *= 0.4;
+  } else {
+    off = hand * ((role == 0) ? -0.035 : (role == 1 ? 0.018 : (role == 2 ? 0.055 : -0.008)));
+  }
+  float hue = fract(base + off + drift);
+  vec3 wheel = clamp(abs(fract(hue + vec3(0.0, 0.666667, 0.333333))*6.0 - 3.0) - 1.0, 0.0, 1.0);
+  return mix(vec3(1.0), wheel, clamp(sat, 0.0, 1.0));
+}
+vec3 chartColor(int role, float sat){ return toneAt(role, sat, 0.0); }
+
+vec4 getNode(int i){
+  if(i==0) return uNodes[0]; if(i==1) return uNodes[1]; if(i==2) return uNodes[2];
+  if(i==3) return uNodes[3]; if(i==4) return uNodes[4]; return uNodes[5];
+}
+float getParent(int i){
+  if(i==0) return uParents[0]; if(i==1) return uParents[1]; if(i==2) return uParents[2];
+  if(i==3) return uParents[3]; if(i==4) return uParents[4]; return uParents[5];
+}
+float getBend(int i){
+  if(i==0) return uBends[0]; if(i==1) return uBends[1]; if(i==2) return uBends[2];
+  if(i==3) return uBends[3]; if(i==4) return uBends[4]; return uBends[5];
+}
+float lifeTwist(float y){ return uLife.z * (1.0 + 0.78 * y / (0.16 + abs(y))); }
+vec3 lifeInverse(vec3 q){
+  q.y /= uLife.y; q = rotY(q, -lifeTwist(q.y)); q.xz /= uLife.x; return q;
+}
+
+vec4 growthField(vec3 q, float seed){
+  q.z /= max(0.4, uForm.w);
+  float radius = length(q.xz);
+  if(radius > 1.42 || abs(q.y) > 0.62 + 0.47 * uForm.z) return vec4(0.0);
+  float ageU = clamp((uLife.w - 1.0) / 99.0, 0.0, 1.0);
+  float wProto = 1.0 - smoothstep(0.08, 0.30, ageU);
+  float wPrime = smoothstep(0.10, 0.30, ageU) * (1.0 - smoothstep(0.46, 0.66, ageU));
+  float wAutumn = smoothstep(0.44, 0.64, ageU) * (1.0 - smoothstep(0.76, 0.94, ageU));
+  float wRelic = smoothstep(0.72, 0.96, ageU);
+  float spin = (uMeta.w * (1.0 + 0.18*wProto - 0.16*wAutumn - 0.34*wRelic)) * radius;
+  vec2 p = vec2(cos(spin)*q.x + sin(spin)*q.z, -sin(spin)*q.x + cos(spin)*q.z);
+  int count = int(uMeta.z + 0.5);
+  vec3 phase = vec3(seed*23.0, seed*41.0, seed*17.0);
+  float cloud = fbm3b(vec3(p*4.7, q.y*5.0) + phase);
+  float grain = fbm3b(vec3(p*18.0, q.y*11.0) - phase);
+  float broken = smoothstep(0.26, 0.70, 0.67*cloud + 0.33*grain);
+  float height = q.y - 0.025*sin(p.x*6.0 + p.y*2.0 + seed*8.0)*radius;
+  float diskThick = (0.042 + 0.036*radius)*(1.0 + 0.32*wProto + 0.24*wAutumn + 0.52*wRelic);
+  float disk = exp(-abs(height)/diskThick);
+  float rim = 1.0 - smoothstep(0.91 + 0.14*wRelic, 1.37 + 0.18*wRelic, radius);
+  float strongest = 0.0, streamId = 0.0, streamU = 0.0;
+  float mist = 0.0, threads = 0.0, nurseries = 0.0, oldStars = 0.0, shells = 0.0, wind = 0.0;
+  for(int i=0; i<7; i++){
+    if(i > count) break;
+    bool extra = (i == count);
+    if(extra && uCam.w < -0.5) break;
+    int endIdx = extra ? (count - 1) : i;
+    vec4 node = getNode(endIdx);
+    if(!extra){
+      vec3 delta = vec3(p - node.xy, height*1.6);
+      float d = length(delta)/max(node.z, 0.024);
+      if(i == 0){
+        float coreSh = mix(3.8, 7.6, wRelic);
+        oldStars = node.w*((2.35+0.85*wRelic+0.45*wProto)*exp(-coreSh*d)+(0.56+0.24*wProto-0.22*wRelic)*exp(-1.18*d));
+      } else {
+        nurseries += node.w*exp(-d*d*1.25)*(0.12+0.83*broken)*(1.0+0.35*wProto-0.38*wRelic);
+      }
+      vec2 d2 = p - node.xy;
+      float distN = length(d2);
+      float shellR = node.z*(1.9+0.7*cloud+0.45*wAutumn+0.75*wRelic);
+      float arc = smoothstep(-0.7, 0.7, sin(float(i)*4.0+seed*12.0)*d2.x/max(0.01,distN)+2.0*(grain-0.46));
+      shells += (uForm.x*0.9 + 0.42*wAutumn + 0.34*wRelic)*arc*exp(-pow((distN-shellR)/max(0.024, node.z*(0.35+0.16*wRelic)), 2.0))*disk;
+      if(i == 0){
+        float alt = abs(q.y);
+        float wall = distN - (0.032 + alt*(0.31 + 0.26*cloud));
+        wind = (uForm.z*1.75 + 0.62*wProto)*exp(-wall*wall/0.0045)*exp(-alt*2.9)*smoothstep(0.025, 0.15, alt)*(0.32+1.28*broken);
+      }
+    }
+    if(i == 0) continue;
+    int parent = extra ? int(uCam.w + 0.5) : int(getParent(i) + 0.5);
+    vec4 origin = getNode(parent);
+    vec2 edge = node.xy - origin.xy;
+    float len = max(length(edge), 0.001);
+    vec2 axis = edge / len;
+    vec2 across = vec2(-axis.y, axis.x);
+    vec2 rel = p - origin.xy;
+    float u = dot(rel, axis) / len;
+    if(u < -0.35 || u > 1.38) continue;
+    float along = clamp(u, 0.0, 1.0);
+    float taper = smoothstep(-0.32, 0.15, u)*(1.0 - smoothstep(0.80, 1.34, u));
+    float curvature = (extra ? 0.38 : getBend(i)) * len * sin(3.14159*along);
+    float lateral = dot(rel, across) - curvature;
+    float width = (1.0 - 0.38*uForm.y)*(0.075 + 0.25*(origin.z + node.z))*(0.45 + 0.75*taper);
+    float offset = lateral/width + 1.15*(cloud - 0.5) + 0.32*sin(float(i)*3.0 + u*10.0);
+    float diffuse = exp(-0.54*offset*offset);
+    float split = sin(3.14159*along)*(0.72 + 0.45*sin(seed*17.0 + float(i)*5.0));
+    float filament = exp(-13.0*pow(offset+0.19, 2.0)) + 0.56*exp(-19.0*pow(offset-split, 2.0));
+    float lane = 1.0 - 0.83*exp(-20.0*pow(offset-0.18, 2.0)) - 0.30*exp(-26.0*pow(offset+0.44, 2.0));
+    taper *= mix(1.0, 0.16 + 1.45*smoothstep(0.33, 0.65, grain), uForm.y);
+    float affinity = taper*diffuse;
+    if(affinity > strongest){ strongest = affinity; streamId = float(i); streamU = along; }
+    mist += taper*diffuse*lane*(0.07 + 0.67*broken);
+    threads += taper*filament*(0.12 + 0.95*broken)*lane;
+    nurseries += 0.42*diffuse*taper*smoothstep(0.56,0.74,grain)*broken + 0.32*diffuse*taper*smoothstep(0.72,0.90,grain);
+  }
+  float envelope = exp(-1.55*radius)*rim;
+  float shelf = smoothstep(0.30, 0.62, cloud + 0.065*sin(p.y*18.0 + p.x*5.0 + seed*15.0));
+  float veil = envelope*(0.06 + 0.91*shelf*(0.4 + 0.7*grain));
+  veil *= (1.0 - 0.66*exp(-pow((cloud-0.45)*16.0, 2.0))*smoothstep(0.07, 0.4, radius))*(1.0 - uForm.x*exp(-radius*radius/0.18))*(1.0 - 0.44*uForm.y);
+  mist = (1.0 - exp(-mist))*disk;
+  threads = (1.0 - exp(-threads))*disk;
+  nurseries = min(nurseries, 1.15)*disk;
+  float heat = smoothstep(0.25, 0.70, 0.7*cloud + 0.3*grain);
+  float speed = sin(0.22*uResTime.z + 3.0*radius + seed*5.0);
+  float baseHue = uPose.z, hand = uMeta.y < 0.5 ? -1.0 : 1.0;
+  float bank = sin(6.8*radius + 3.0*p.x - 1.6*p.y + seed*5.0 + 0.60*(cloud - 0.5));
+  float localHue, accentHue, coreHue;
+  int mode = int(uPose.w + 0.5);
+  float ageSpread = 0.58*wProto + 1.65*wPrime + 1.05*wAutumn + 0.30*wRelic;
+  if(mode == 0){
+    localHue = baseHue + hand*(0.073*bank + 0.050*(heat-0.5) + 0.011*speed)*ageSpread;
+    accentHue = baseHue + hand*(0.075 + 0.16*wPrime)*ageSpread;
+    coreHue = baseHue - hand*0.058*ageSpread;
+  } else if(mode == 1){
+    float balance = 0.57*bank + 0.75*(streamU - 0.5) + 0.19*cos(streamId*2.0);
+    float lobe = smoothstep(-0.15, 0.15, balance);
+    float sep = (0.38 + 0.10*uMeta.y)*clamp(ageSpread*0.75, 0.35, 1.25);
+    localHue = baseHue + hand*(lobe*sep + 0.07*(heat-0.5) + 0.017*speed);
+    accentHue = baseHue + hand*((1.0 - lobe)*sep + 0.04);
+    coreHue = baseHue + hand*(sep - 0.03);
+  } else {
+    float branch = sin(streamId*2.1 + 1.8*streamU + seed*4.0);
+    localHue = baseHue + hand*(0.040*branch + 0.037*(heat-0.5) + 0.007*speed)*ageSpread;
+    accentHue = baseHue + hand*(0.36 + 0.07*uMeta.y)*clamp(ageSpread*0.8, 0.35, 1.25);
+    coreHue = baseHue + hand*0.065;
+  }
+  float ageRingR = mix(0.54, 0.78, wRelic);
+  shells += exp(-pow((radius-ageRingR)/(0.08+0.06*wRelic), 2.0))*(0.45+0.55*broken)*disk*(0.42*wAutumn+0.52*wRelic);
+  float ageSat = clamp(1.0 + 0.06*wProto + 0.14*wPrime - 0.08*wAutumn - 0.44*wRelic, 0.42, 1.22);
+  float ageNeb = clamp(1.0 + 0.24*wProto + 0.08*wPrime - 0.10*wAutumn - 0.34*wRelic, 0.58, 1.32);
+  vec3 gas = spectralTint(localHue, clamp(0.96*ageSat, 0.0, 1.0));
+  vec3 filament = spectralTint(localHue + hand*(0.028+0.033*heat), clamp(0.89*ageSat, 0.0, 1.0));
+  vec3 knot = spectralTint(accentHue, clamp(0.97*ageSat, 0.0, 1.0));
+  vec3 core = spectralTint(coreHue, clamp(0.69*ageSat, 0.0, 1.0));
+  vec3 halo = spectralTint(localHue - hand*0.042, clamp(0.93*ageSat, 0.0, 1.0));
+  core = mix(core, vec3(0.84,0.95,1.0), 0.34*wProto);
+  core = mix(core, vec3(1.0,0.84,0.58), 0.32*wAutumn);
+  core = mix(core, vec3(0.92,0.96,1.0), 0.62*wRelic);
+  halo = mix(halo, vec3(0.42,0.82,1.0), 0.26*wProto);
+  halo = mix(halo, vec3(0.95,0.46,0.30), 0.28*wAutumn);
+  halo = mix(halo, vec3(0.68,0.76,0.96), 0.48*wRelic);
+  filament = mix(filament, vec3(0.82,0.88,1.0), 0.38*wRelic);
+  vec3 light = oldStars*core*1.04 + mist*gas*1.42*ageNeb + threads*filament*1.45*ageNeb
+             + nurseries*knot*1.65*ageNeb + veil*disk*halo*1.76*ageNeb
+             + (shells*mix(filament,halo,0.45)*(1.0+0.35*wAutumn+0.45*wRelic) + wind*mix(knot,halo,0.35))*1.18*ageNeb;
+  return vec4(light, oldStars + mist*(1.0-0.32*wRelic) + threads*0.84 + nurseries*0.82 + veil*disk + shells + wind);
+}
+
+float armMask(vec3 q){
+  q.z /= max(0.4, uForm.w);
+  float r = length(q.xz);
+  if(r > 1.42) return 0.0;
+  float spin = uMeta.w * r;
+  vec2 p = vec2(cos(spin)*q.x + sin(spin)*q.z, -sin(spin)*q.x + cos(spin)*q.z);
+  int count = int(uMeta.z + 0.5);
+  float m = exp(-r*2.2) * 0.52;
+  for(int i=0; i<6; i++){
+    if(i >= count) break;
+    vec4 nd = getNode(i);
+    float dn = length(p - nd.xy) / max(nd.z*1.65, 0.08);
+    m += exp(-dn*dn) * nd.w * 0.70;
+    if(i > 0){
+      vec4 org = getNode(int(getParent(i) + 0.5));
+      vec2 e = nd.xy - org.xy;
+      float l = max(length(e), 0.001);
+      vec2 ax = e/l, ac = vec2(-ax.y, ax.x), rel = p - org.xy;
+      float u = dot(rel, ax)/l;
+      if(u >= -0.18 && u <= 1.18){
+        float al = clamp(u, 0.0, 1.0);
+        float lat = dot(rel, ac) - getBend(i)*l*sin(3.14159*al);
+        float w = 0.11 + 0.24*(org.z + nd.z);
+        m += exp(-0.85*(lat/w)*(lat/w)) * 0.78;
+      }
+    }
+  }
+  return clamp(m, 0.0, 1.0);
+}
+
+float asciiStroke(vec2 p, int g){
+  vec2 a = abs(p);
+  float plus = min(max(a.x, a.y-0.76), max(a.y, a.x-0.65));
+  float cx = max(abs(a.x-a.y)*0.7071, max(a.x,a.y)-0.58);
+  if(g==0) return length(p)-0.19;
+  if(g==1) return min(length(p-vec2(0.0,0.42)), length(p+vec2(0.0,0.42)))-0.13;
+  if(g==2) return plus;
+  if(g==3) return cx;
+  if(g==4) return abs(length(p/vec2(0.64,0.78))-1.0)*0.64;
+  if(g==5) return min(plus, cx);
+  return min(max(abs(a.x-0.27), a.y-0.78), max(abs(a.y-0.30), a.x-0.63));
+}
+float asciiFourPoint(vec2 q){
+  vec2 a = floor(q*14.0)/14.0;
+  float core = 1.0 - smoothstep(0.0, 0.14, abs(a.x) + abs(a.y));
+  float ax = exp(-abs(a.y)*48.0)*exp(-abs(a.x)*1.45);
+  float ay = exp(-abs(a.x)*48.0)*exp(-abs(a.y)*1.45);
+  return core*1.45 + (ax + ay)*0.82 + exp(-dot(q,q)*4.2)*0.18;
+}
+
+void main(){
+  vec2 uv = gl_FragCoord.xy / uResTime.xy;
+  float aspect = uResTime.x / uResTime.y;
+  float t = uResTime.z;
+  float seed = uMeta.x;
+  float hrBeat = pow(max(0.0, sin(t * uResTime.w * 0.10472)), 6.0);
+  vec3 ro = uCam.xyz, ta = vec3(0.0);
+  vec3 fw = normalize(ta - ro);
+  vec3 rt = normalize(cross(fw, vec3(0.0,1.0,0.0)));
+  vec3 up = cross(rt, fw);
+  if(uWall > 0.5){
+    // High-aesthetic diagonal cosmic sweep for full-screen portrait phone wallpaper
+    float roll = 0.62;
+    float cr = cos(roll), sr = sin(roll);
+    vec3 nrt = rt * cr + up * sr;
+    vec3 nup = -rt * sr + up * cr;
+    rt = nrt; up = nup;
+  }
+  float fov = radians(mix(46.0, 56.0, uWall));
+  vec2 qv = uv*2.0 - 1.0; qv.x *= aspect;
+  vec3 rd = normalize(fw + (qv.x*rt + qv.y*up)*tan(fov*0.5));
+  float rot = uPose.x, tilt = uPose.y;
+  vec3 localRo = rotX(rotY(ro, rot), tilt);
+  vec3 localRd = rotX(rotY(rd, rot), tilt);
+
+  float ageN = clamp((uLife.w - 1.0)/99.0, 0.0, 1.0);
+  float ageForm = 1.0 - smoothstep(0.08, 0.30, ageN);
+  float agePrime = smoothstep(0.10, 0.30, ageN)*(1.0 - smoothstep(0.46, 0.66, ageN));
+  float ageAutumn = smoothstep(0.44, 0.64, ageN)*(1.0 - smoothstep(0.76, 0.94, ageN));
+  float ageDecay = smoothstep(0.72, 0.96, ageN);
+  float ageSatP = clamp(1.0 + 0.06*ageForm + 0.16*agePrime - 0.06*ageAutumn - 0.42*ageDecay, 0.44, 1.24);
+  float pSpread = 0.55*ageForm + 1.85*agePrime + 1.05*ageAutumn + 0.30*ageDecay;
+
+  // 1) Golden-jittered volumetric nebula (34 steps live, 48 steps ultra-silky wallpaper mode)
+  vec3 col = vec3(0.0);
+  float trans = 1.0;
+  float camDist = length(ta - ro);
+  float tRadius = 1.75;
+  float tStart = max(0.0, camDist - tRadius);
+  float tEnd = camDist + tRadius;
+  if(abs(localRd.y) > 0.02){
+    float slabH = (0.58 + 0.44*uForm.z) * uLife.y;
+    float ty0 = (-slabH - localRo.y) / localRd.y;
+    float ty1 = ( slabH - localRo.y) / localRd.y;
+    tStart = max(tStart, min(ty0, ty1));
+    tEnd = min(tEnd, max(ty0, ty1));
+  }
+  float tMax = max(0.0, tEnd - tStart);
+  // Low-discrepancy R2 blue-noise jitter -> silky smooth fog with zero banding
+  float jitter = fract(dot(gl_FragCoord.xy, vec2(0.75487766, 0.56984029)) + seed*37.0);
+  float stepsF = mix(34.0, 48.0, uWall);
+  float stepLen = tMax / stepsF;
+  for(int i=0; i<48; i++){
+    if(float(i) >= stepsF - 0.5 || tMax <= 0.001 || trans < 0.010) break;
+    float tt = tStart + (float(i) + jitter)*stepLen;
+    vec3 p = ro + rd*tt;
+    vec3 q = lifeInverse(rotX(rotY(p, rot), tilt));
+    float fr = length(q.xz), angQ = atan(q.z, q.x);
+    float wave = sin(fr*8.0 - t*0.39 + seed*6.28);
+    float rip = sin(5.0*q.x + 3.0*q.z + t*0.27 + seed*11.0);
+    float spiralRip = sin(fr*14.5 - t*0.72 + angQ*2.0 + seed*4.7);
+    float crossRip = sin(dot(q.xz, vec2(9.5, -7.8)) + t*0.46 + seed*8.3);
+    float ripFlow = 0.5 + 0.5*(0.58*spiralRip + 0.42*crossRip);
+    q = rotY(q, -0.014*t + 0.066*wave + 0.030*rip + 0.022*(ripFlow - 0.5));
+    q.y += (0.014*rip + 0.011*(ripFlow - 0.5))*smoothstep(0.05, 0.42, fr);
+    vec4 fld = growthField(q, seed);
+    float nearDef = smoothstep(0.14, 0.92, (camDist - tt)/tRadius);
+    float shim = 0.5 + 0.5*sin(t*1.25 + fr*9.0 + angQ*3.0);
+    float ext = fld.a * (1.06 + 0.16*ripFlow);
+    vec3 emis = fld.rgb * (0.88 + 0.22*ripFlow + 0.28*pow(shim, 2.2)*(1.0 - 0.55*nearDef));
+    emis *= (1.0 + 0.14*nearDef + 0.12*hrBeat*exp(-fr*2.2));
+    float a = 1.0 - exp(-ext*stepLen*2.15);
+    col += trans * emis * (a * 2.55);
+    trans *= exp(-ext*stepLen*2.15);
+  }
+  // Soft volumetric core fog halo (matches TD fog.glsl atmosphere)
+  float coreD = length(cross(ro, rd));
+  vec3 coreGlowCol = mix(chartColor(0, 0.52), vec3(1.0, 0.92, 0.84), 0.35);
+  col += coreGlowCol * exp(-coreD*coreD*9.5) * (0.16 + 0.08*hrBeat);
+
+  // 2) 10-layer TD-matched 3D-tumbling ASCII jewel particle swarm (6 main + 4 fine micro-glyphs)
+  for(int layer=0; layer<10; layer++){
+    float lid = float(layer);
+    bool isFine = (layer >= 6);
+    float slab = isFine ? ((lid - 5.5)/2.0 - 1.0) : ((lid + 0.5)/3.0 - 1.0);
+    float depthSpan = (isFine ? 0.34 : 0.30) + 0.32*uForm.z;
+    float ly = sign(slab)*pow(abs(slab), 1.30)*depthSpan;
+    if(abs(localRd.y) < 0.0004) continue;
+    float rayT = (ly*uLife.y - localRo.y)/localRd.y;
+    if(rayT < 0.08) continue;
+    float cohort = hash11(lid + seed*43.0);
+    float orb = (layer == 1 || layer == 5 || layer == 8)
+      ? (t*mix(0.048, 0.095, cohort) + lifeTwist(ly))
+      : (0.015*t + 0.032*sin(t*0.35 + cohort*6.283) + lifeTwist(ly));
+    vec3 hit = rotY(localRo + localRd*rayT, -orb);
+    hit.xz /= uLife.x;
+    if(length(hit.xz) > 1.52) continue;
+    float spacing = isFine ? (0.022 + 0.004*hash11(lid + seed*61.0)) : (0.033 + 0.007*hash11(lid + seed*51.0));
+    vec2 gShift = vec2(hash11(lid*3.7 + 1.1), hash11(lid*8.1 + 2.3))*19.0;
+    vec2 id = floor(hit.xz/spacing + gShift);
+    vec2 key = id + vec2(seed*317.0 + lid*29.0, lid*73.0 + (isFine ? 19.0 : 0.0));
+    float h0 = hash21(key);
+    vec2 jp = vec2(hash21(key+7.1), hash21(key+13.7));
+    vec2 cpos = (id + jp - gShift)*spacing;
+    float gScale = spacing * (isFine ? mix(0.14, 0.24, h0) : mix(0.16, 0.31, pow(h0, 1.4)));
+    vec2 d2 = (hit.xz - cpos) / max(0.001, gScale);
+    if(dot(d2, d2) > 1.44) continue;
+    float am = armMask(vec3(cpos.x, ly, cpos.y));
+    float haloP = exp(-length(vec3(cpos.x, ly*3.2, cpos.y))*2.1)*0.22;
+    if(h0 > clamp(am*0.92 + haloP, 0.0, 0.90)) continue;
+    // 3D tumbling spin + perspective foreshortening + pseudo-3D bevel lighting
+    float spinR = mix(0.28, 1.25, jp.y)*(jp.x < 0.5 ? -1.0 : 1.0);
+    float yawG = 6.283*jp.x + orb + t*spinR;
+    float pitchG = 0.52 + 0.48*abs(cos((hash21(key+32.7)-0.5)*2.8 + t*0.55 + h0*6.283));
+    vec2 dp = rot2(d2, yawG);
+    dp.y /= max(0.32, pitchG);
+    int g = int(hash21(key+47.2)*7.0);
+    float sd = asciiStroke(dp, g);
+    if(sd < 0.17){
+      float draw = hash21(key + 56.2);
+      int role = draw < 0.48 ? 0 : (draw < 0.68 ? 1 : (draw < 0.87 ? 2 : 3));
+      float pat = hash21(key + 18.8);
+      vec3 tint = toneAt(role, clamp(0.92*ageSatP, 0.0, 1.0), (pat - 0.5)*0.14*pSpread + agePrime*0.18*(draw - 0.5));
+      float tL = dot(tint, vec3(0.299, 0.587, 0.114));
+      tint = mix(vec3(tL), tint, ageSatP);
+      tint = mix(tint, mix(tint, vec3(0.45, 0.88, 1.0), 0.45), ageForm*0.55);
+      tint = mix(tint, mix(tint, vec3(1.0, 0.70, 0.30), 0.45), ageAutumn*0.55);
+      tint = mix(tint, mix(vec3(tL)*vec3(0.92,0.96,1.08), vec3(0.80,0.86,1.0), 0.38), ageDecay*0.74);
+      // 3D beveled glyph highlight + rim
+      vec3 n3 = normalize(vec3(dp.x*0.75, dp.y*0.75, 0.88));
+      float shade = 0.38 + 0.85*max(0.0, dot(n3, normalize(vec3(-0.45, 0.78, 0.45))));
+      float shine = pow(max(0.0, dot(n3, normalize(vec3(-0.3, 0.5, 0.85)))), 14.0);
+      float edgeMask = smoothstep(0.17, 0.02, sd);
+      float depthAtten = mix(1.0, 0.55, smoothstep(camDist - 0.4, camDist + 1.1, rayT));
+      float pulseP = 0.82 + 0.18*sin(t*1.9 + h0*23.0) + 0.35*hrBeat*step(0.55, draw);
+      vec3 pCol = (tint*shade + mix(tint, vec3(1.0), 0.55)*shine*0.65) * (0.62 + 0.95*h0) * edgeMask * depthAtten * pulseP;
+      col += pCol * (isFine ? 0.72 : 1.05);
+    }
+  }
+
+  // 3) 2 orbiting binary/planetary star beacons inside the galaxy disk (matches TD orbitBody)
+  float ha = hash11(seed*113.0 + 1.7);
+  for(int sys=0; sys<2; sys++){
+    float k = float(sys), h = hash11(seed*173.0 + k*21.3);
+    float ang = ha*6.283 + k*3.1416 + t*(0.012 + 0.008*h);
+    vec3 ctr = rotY(vec3(0.32 + 0.42*h, 0.02*sin(k + seed), 0.0), ang);
+    ctr = rotY(ctr, lifeTwist(ctr.y));
+    ctr.xz *= uLife.x; ctr.y *= uLife.y;
+    vec3 delta = ctr - localRo;
+    float along = dot(delta, localRd);
+    if(along > 0.1){
+      float dR = length(delta - localRd*along);
+      vec3 bCol = (sys == 0) ? vec3(1.0, 0.62, 0.28) : vec3(0.52, 0.82, 1.0);
+      col += bCol * (smoothstep(0.022, 0.004, dR)*1.8 + exp(-dR*dR*2800.0)*0.75) * (1.0 + 0.25*hrBeat);
+    }
+  }
+
+  // 4) TD exact pixel-snapped shooting star meteor
+  float period = 5.5 + 2.8*hash11(seed*89.0);
+  float clkT = t + seed*13.0;
+  float evId = floor(clkT / period);
+  float evAge = mod(clkT, period);
+  if(evAge < 0.95){
+    float idm = evId + seed*371.0;
+    vec2 mStart = vec2(0.22 + 0.56*hash11(idm+1.3), 0.36 + 0.42*hash11(idm+7.9))*uResTime.xy;
+    vec2 mVel = vec2((hash11(idm+19.0) > 0.5 ? 1.0 : -1.0)*(70.0 + 55.0*hash11(idm+4.0)), -48.0 - 42.0*hash11(idm+12.0));
+    vec2 mHead = mStart + evAge*mVel;
+    vec3 mFire = chartColor(hash11(idm+29.0) > 0.5 ? 2 : 0, 0.78);
+    float mFade = smoothstep(0.0, 0.09, evAge)*(1.0 - smoothstep(0.66, 0.95, evAge));
+    if(distance(gl_FragCoord.xy, mHead) < 32.0){
+      vec2 mDir = normalize(mVel);
+      for(int j=0; j<7; j++){
+        float fj = float(j);
+        vec2 mCtr = floor((mHead - mDir*fj*3.2)*0.5)*2.0 + 1.0;
+        vec2 md = abs(gl_FragCoord.xy - mCtr);
+        float pxM = 1.0 - step(j == 0 ? 1.8 : 1.0, max(md.x, md.y));
+        col += mix(vec3(1.0, 0.97, 0.88), mFire, min(1.0, fj*0.35))*pxM*exp(-fj*0.30)*2.4*mFade;
+      }
+    }
+  }
+
+  // 5) 4-point diffraction sparkles + crisp deep-space background stars (wallpaper gets richer spectral starfield)
+  vec2 spCells = mix(vec2(11.0, 8.0), vec2(8.0, 17.0), uWall);
+  vec2 sp = uv*spCells, sid = floor(sp), sf = fract(sp);
+  float sh = hash21(sid + vec2(seed*7.3, seed*1.7));
+  if(sh > mix(0.88, 0.84, uWall)){
+    vec2 spos = 0.18 + 0.64*vec2(hash21(sid+vec2(1.1,3.7)), hash21(sid+vec2(4.3,2.9)));
+    vec2 sq = (sf - spos)*vec2((uResTime.x/spCells.x)/(uResTime.y/spCells.y), 1.0)/(0.12 + 0.10*hash21(sid+vec2(8.1,5.2)));
+    float tw = pow(max(0.42 + 0.58*sin(t*(0.8+1.3*sh)+sh*9.0), 0.0), 1.35);
+    col += chartColor(1, mix(0.24, 0.34, uWall)) * asciiFourPoint(sq) * tw * mix(0.62, 0.78, uWall);
+  }
+  vec3 bgStars = vec3(0.0);
+  for(int L=0; L<3; L++){
+    if(L == 2 && uWall < 0.5) break;
+    float sc = (L == 0) ? mix(24.0, 38.0, uWall) : ((L == 1) ? mix(14.0, 22.0, uWall) : 13.0);
+    vec2 gp = gl_FragCoord.xy/sc + vec2(float(L)*31.7, float(L)*17.3);
+    vec2 gid = floor(gp), gf = fract(gp) - 0.5;
+    float bh = hash21(gid + float(L)*7.1);
+    vec2 boff = (vec2(hash21(gid+2.3), hash21(gid+8.9)) - 0.5)*0.55;
+    float bd = length(gf - boff), bsz = 0.018 + 0.072*pow(bh, 7.0);
+    float bTw = 0.80 + 0.20*sin(t*0.55 + bh*41.0);
+    float sVal = (smoothstep(bsz, 0.0, bd)*1.32 + exp(-bd*bd*210.0)*bsz*2.1)*bTw*(0.22 + 0.78*hash21(gid+5.7));
+    vec3 sCol = mix(vec3(1.0), mix(vec3(0.76, 0.88, 1.0), vec3(1.0, 0.88, 0.72), hash21(gid+14.1)), 0.55*uWall);
+    bgStars += sCol * sVal * (L == 2 ? 0.55 : 1.0);
+  }
+  float bgMask = 1.0 - smoothstep(0.014, 0.22, dot(col, vec3(0.299,0.587,0.114)));
+  col += bgStars*mix(0.60, 0.76, uWall)*(0.35 + 0.65*bgMask);
+
+  // 6) 2-layer 3D parallax foreground out-of-focus bokeh orbs (matches TD galaxy.glsl)
+  {
+    float camLen = max(0.5, length(ro));
+    float camAz = atan(ro.x, ro.z);
+    float camEl = asin(clamp(ro.y / camLen, -0.95, 0.95));
+    float fgFrameMask = smoothstep(0.14, 0.48, length(qv));
+    vec2 radDir = qv / max(0.001, length(qv));
+    vec3 fgBokeh = vec3(0.0);
+    for(int FL=0; FL<2; FL++){
+      float fl = float(FL);
+      float scF = (FL == 0) ? 2.9 : 5.0;
+      float par = (FL == 0) ? 1.38 : 0.85;
+      vec2 drf = (FL == 0) ? vec2(0.015, -0.009) : vec2(-0.011, 0.008);
+      vec2 pFg = qv*scF + vec2(camAz*par, -camEl*par*0.9) + t*drf + vec2(seed*7.3 + fl*19.1, seed*3.9 - fl*11.7);
+      vec2 baseCell = floor(pFg), locF = fract(pFg);
+      for(int oy=-1; oy<=1; oy++){
+        for(int ox=-1; ox<=1; ox++){
+          vec2 cell = baseCell + vec2(float(ox), float(oy));
+          float h0 = hash21(cell + fl*41.7 + seed*13.1);
+          if(h0 < (FL == 0 ? 0.87 : 0.84)) continue;
+          vec2 jit = vec2(hash21(cell + 12.3 + fl*5.1), hash21(cell + 29.7 + fl*8.3));
+          vec2 diff = vec2(float(ox), float(oy)) + jit - locF;
+          float rad = (FL == 0 ? 0.24 : 0.16)*(0.68 + 0.64*hash21(cell + 53.2));
+          vec2 caOff = radDir*rad*(FL == 0 ? 0.13 : 0.09);
+          float dR = length(diff - caOff), dG = length(diff), dB = length(diff + caOff);
+          float bR = smoothstep(rad, rad*0.56, dR)*(0.72 + 0.36*smoothstep(rad*0.42, rad*0.88, dR));
+          float bG = smoothstep(rad, rad*0.56, dG)*(0.72 + 0.36*smoothstep(rad*0.42, rad*0.88, dG));
+          float bB = smoothstep(rad, rad*0.56, dB)*(0.72 + 0.36*smoothstep(rad*0.42, rad*0.88, dB));
+          float sHalo = exp(-dG*dG / max(0.004, rad*rad*0.85))*0.38;
+          float hp = hash21(cell + 71.9);
+          vec3 orbCol = mix(chartColor(hp < 0.5 ? 0 : 2, 0.45), mix(vec3(1.0,0.66,0.32), vec3(0.68,0.86,1.0), hp), 0.45);
+          float twk = 0.72 + 0.28*sin(t*(0.65 + 0.75*h0) + h0*37.0);
+          fgBokeh += (vec3(bR, bG, bB) + vec3(sHalo)) * orbCol * (FL == 0 ? 0.16 : 0.11) * (0.55 + 0.75*hash21(cell + 88.4)) * twk;
+        }
+      }
+    }
+    col += fgBokeh * (0.30 + 0.70*fgFrameMask);
+  }
+
+  col = pow(aces(col * mix(1.38, 1.50, uWall)), vec3(mix(0.92, 0.89, uWall)));
+  float lum = dot(col, vec3(0.299,0.587,0.114));
+  vec3 fg = col;
+  fg = mix(fg, fg*vec3(0.92,1.03,1.12), ageForm*0.45);
+  fg = mix(fg, fg*vec3(1.12,0.96,0.84) + vec3(0.012,0.004,0.016)*(1.0-lum), ageAutumn*0.48);
+  fg = mix(fg, mix(vec3(lum)*vec3(0.90,0.95,1.06), fg*vec3(0.94,0.96,1.08), 0.48), ageDecay*0.72);
+  float fSat = (1.18 + 0.12*agePrime + 0.04*ageForm - 0.06*ageAutumn - 0.22*ageDecay) * mix(1.0, 1.07, uWall);
+  col = mix(vec3(dot(fg, vec3(0.299,0.587,0.114))), fg, fSat);
+  gl_FragColor = vec4(max(col, vec3(0.0)), 1.0);
+}`;
+
+  // Pass 2: TD Cinema Lens + Post Pass (Soft Bloom + Edge/Foreground Bokeh + 5-Band Spectral Dispersion + CRT Scanlines)
+  const FS_POST = `
+precision highp float;
+varying vec2 vUv;
+uniform sampler2D uTex;
+uniform vec4 uPost; // (W, H, time, zoomDof)
+uniform float uWall;
+
+float h21(vec2 p){
+  p = fract(p * vec2(443.897, 441.423));
+  p += dot(p, p.yx + 19.19);
+  return fract((p.x + p.y) * p.x);
+}
+vec3 samplePrism(vec2 uv, vec2 caVec, float disp){
+  if(disp < 0.00015) return texture2D(uTex, clamp(uv, vec2(0.002), vec2(0.998))).rgb;
+  vec2 d = caVec * disp;
+  vec3 c0 = texture2D(uTex, clamp(uv + d*1.00, vec2(0.002), vec2(0.998))).rgb;
+  vec3 c1 = texture2D(uTex, clamp(uv + d*0.48, vec2(0.002), vec2(0.998))).rgb;
+  vec3 c2 = texture2D(uTex, clamp(uv,          vec2(0.002), vec2(0.998))).rgb;
+  vec3 c3 = texture2D(uTex, clamp(uv - d*0.48, vec2(0.002), vec2(0.998))).rgb;
+  vec3 c4 = texture2D(uTex, clamp(uv - d*1.00, vec2(0.002), vec2(0.998))).rgb;
+  return c0*vec3(0.56,0.04,0.00) + c1*vec3(0.44,0.30,0.00) + c2*vec3(0.00,0.44,0.06)
+       + c3*vec3(0.00,0.22,0.42) + c4*vec3(0.00,0.00,0.52);
+}
+void main(){
+  vec2 uv = vUv;
+  vec2 texel = 1.0 / max(uPost.xy, vec2(320.0, 240.0));
+  float optScale = mix(1.0, clamp(uPost.x / 580.0, 1.0, 2.1), uWall);
+  vec2 p = (uv - 0.5) * mix(vec2(1.12, 1.0), vec2(0.95, 1.05), uWall);
+  float r = length(p);
+  vec2 radDir = p / max(r, 1e-4);
+  float zoomDof = clamp(uPost.w, 0.80, 1.50);
+
+  // Foreground shallow DOF + peripheral edge blur + 5-band radial prism dispersion
+  float edgeSoft = pow(smoothstep(0.22, 0.72, r), 1.30);
+  float fgBand = smoothstep(0.36, 0.02, uv.y) * smoothstep(0.08, 0.34, r) * mix(1.0, 0.55, uWall);
+  float coc = clamp((edgeSoft*mix(0.82, 0.58, uWall) + fgBand*0.65)*zoomDof, 0.0, 1.15);
+  float dispPx = (pow(smoothstep(0.14, 0.74, r), 1.65)*mix(6.8, 5.2, uWall) + fgBand*2.8) * zoomDof * optScale;
+  vec2 caVec = radDir * texel;
+
+  vec3 base = samplePrism(uv, caVec, dispPx);
+  vec3 col = base;
+
+  // 10-tap Vogel golden-angle bokeh disk at edges & foreground (highlight preserving)
+  if(coc > 0.02){
+    float radPx = coc * 5.8 * optScale;
+    vec3 acc = base * 1.15;
+    float wSum = 1.15;
+    float spin0 = h21(gl_FragCoord.xy) * 6.28318;
+    for(int i=0; i<10; i++){
+      float fi = float(i);
+      float ang = fi * 2.399963 + spin0;
+      float d = sqrt((fi + 0.5) / 10.0);
+      vec2 tapUV = uv + vec2(cos(ang), sin(ang)) * d * radPx * texel;
+      vec2 dca = caVec * dispPx * (0.90 + 0.25*d);
+      vec3 s = vec3(
+        texture2D(uTex, clamp(tapUV + dca*0.85, vec2(0.002), vec2(0.998))).r,
+        texture2D(uTex, clamp(tapUV,            vec2(0.002), vec2(0.998))).g,
+        texture2D(uTex, clamp(tapUV - dca*0.85, vec2(0.002), vec2(0.998))).b
+      );
+      float l = dot(s, vec3(0.2126, 0.7152, 0.0722));
+      float w = (0.75 + 0.45*d) * (1.0 + 2.4*l*l);
+      acc += s * w;
+      wSum += w;
+    }
+    col = mix(base, acc / max(wSum, 1e-4), smoothstep(0.02, 0.30, coc));
+  }
+
+  // TD post.glsl soft bloom + wide cosmic haze (wallpaper adds velvety outer halo ring)
+  vec3 bloom = vec3(0.0);
+  for(int i=0; i<6; i++){
+    float a = float(i) * 1.047198;
+    vec2 dir = vec2(cos(a), sin(a));
+    bloom += texture2D(uTex, clamp(uv + dir*texel*(3.2*optScale), vec2(0.002), vec2(0.998))).rgb * 0.62;
+    bloom += texture2D(uTex, clamp(uv + dir*texel*(10.5*optScale), vec2(0.002), vec2(0.998))).rgb * 0.38;
+    if(uWall > 0.5){
+      float a2 = a + 0.5236;
+      vec2 dir2 = vec2(cos(a2), sin(a2));
+      bloom += texture2D(uTex, clamp(uv + dir2*texel*(21.0*optScale), vec2(0.002), vec2(0.998))).rgb * 0.24;
+    }
+  }
+  col += (bloom / 6.0) * mix(0.24, 0.28, uWall);
+
+  // Live preview: subtle CRT scanlines + grain; Wallpaper: ZERO scanlines + silky obsidian vignette
+  float scan = mix(0.955 + 0.045*sin(gl_FragCoord.y * 3.14159265), 1.0, uWall);
+  col *= scan;
+  col += (h21(gl_FragCoord.xy + floor(uPost.z * 20.0)) - 0.5) * mix(0.016, 0.004, uWall);
+  float vig = 1.0 - smoothstep(0.34, 1.12, length((uv - 0.5)*mix(vec2(1.0, 0.88), vec2(1.08, 0.92), uWall)));
+  col = max(col * (mix(0.52, 0.64, uWall) + mix(0.48, 0.36, uWall)*vig) + vec3(0.002, 0.003, 0.008), vec3(0.0));
+  gl_FragColor = vec4(col, 1.0);
+}`;
+
+  function start2DFallback(){
+    const c2 = document.createElement('canvas');
+    c2.id = 'galCanvas'; c2.className = 'show';
+    canvas.replaceWith(c2);
+    const ctx = c2.getContext('2d');
+    let rng = cfg.seedInt || 1;
+    function rand(){ rng ^= rng<<13; rng>>>=0; rng ^= rng>>>17; rng>>>=0; rng ^= rng<<5; rng>>>=0; return (rng>>>0)/4294967296; }
+    function hsv(h,s,v){ h=((h%1)+1)%1; const i=Math.floor(h*6),f=h*6-i,p=v*(1-s),q=v*(1-f*s),t=v*(1-(1-f)*s); const m=[[v,t,p],[q,v,p],[p,v,t],[p,q,v],[t,p,v],[v,p,q]][i]; return m.map(x=>Math.round(x*255)); }
+    const pts = [];
+    for (let i=0;i<1600;i++){
+      const ni = i % cfg.count, nd = cfg.nodes[ni];
+      const a = rand()*Math.PI*2, r = Math.pow(rand(),0.8)*0.65;
+      const x = nd[0]*0.8 + Math.cos(a)*r, z = nd[1]*0.8 + Math.sin(a)*r, y = (rand()-0.5)*0.18;
+      const rgb = hsv(shiftedHue + (rand()-0.5)*0.18, 0.72, 0.9);
+      pts.push({x,y,z,c:`rgba(${rgb[0]},${rgb[1]},${rgb[2]},0.75)`,sz:1+rand()*1.5});
+    }
+    function rsz(){ const r = c2.getBoundingClientRect(); c2.width = Math.max(1,r.width); c2.height = Math.max(1,r.height); }
+    window.addEventListener('resize', rsz); rsz();
+    function loop(){
+      if (!document.hidden){
+        const w = c2.width, h = c2.height;
+        ctx.fillStyle = '#020305'; ctx.fillRect(0,0,w,h);
+        if (!dragging){ yaw += vYaw; vYaw = vYaw*0.95 + 0.0020*0.05; }
+        ctx.globalCompositeOperation = 'lighter';
+        const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+        for (let i=0;i<pts.length;i++){
+          const pt = pts[i], x1 = pt.x*cy - pt.z*sy, z1 = pt.x*sy + pt.z*cy;
+          const y2 = pt.y*cp - z1*sp, z2 = pt.y*sp + z1*cp + dist;
+          if (z2 <= 0.2) continue;
+          const f = Math.min(w,h)*0.9/z2;
+          ctx.fillStyle = pt.c; ctx.fillRect(w*0.5+x1*f, h*0.5+y2*f, pt.sz, pt.sz);
+        }
+        ctx.globalCompositeOperation = 'source-over';
+      }
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  }
+
+  let gl = null, prog = null, progPost = null, locs = null, postLocs = null;
+  let fbo = null, galTex = null, quadBuf = null, usePost = false, contextLost = false;
+  function buildProgram(vsSrc, fsSrc){
+    function compile(type, src){
+      const s = gl.createShader(type);
+      gl.shaderSource(s, src); gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) return null;
+      return s;
+    }
+    const vs = compile(gl.VERTEX_SHADER, vsSrc), fs = compile(gl.FRAGMENT_SHADER, fsSrc);
+    if (!vs || !fs) return null;
+    const p = gl.createProgram();
+    gl.attachShader(p, vs); gl.attachShader(p, fs); gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) return null;
+    return p;
+  }
+  function setupFBO(w, h){
+    if (!gl || !progPost) { usePost = false; return; }
+    if (!galTex) galTex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, galTex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    if (!fbo) fbo = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, galTex, 0);
+    usePost = (gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  }
+  function initGL(){
+    gl = canvas.getContext('webgl', { antialias: false, alpha: false, preserveDrawingBuffer: false, powerPreference: 'default' });
+    if (!gl) return false;
+    prog = buildProgram(VS, FS);
+    if (!prog) return false;
+    progPost = buildProgram(VS, FS_POST);
+    quadBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, -1,1, 1,-1, 1,1]), gl.STATIC_DRAW);
+    gl.useProgram(prog);
+    const locPos = gl.getAttribLocation(prog, 'aPos');
+    gl.enableVertexAttribArray(locPos);
+    gl.vertexAttribPointer(locPos, 2, gl.FLOAT, false, 0, 0);
+    locs = {
+      aPos: locPos,
+      uResTime: gl.getUniformLocation(prog, 'uResTime'),
+      uCam: gl.getUniformLocation(prog, 'uCam'),
+      uForm: gl.getUniformLocation(prog, 'uForm'),
+      uPose: gl.getUniformLocation(prog, 'uPose'),
+      uLife: gl.getUniformLocation(prog, 'uLife'),
+      uMeta: gl.getUniformLocation(prog, 'uMeta'),
+      uWall: gl.getUniformLocation(prog, 'uWall'),
+      uNodes: gl.getUniformLocation(prog, 'uNodes[0]'),
+      uParents: gl.getUniformLocation(prog, 'uParents[0]'),
+      uBends: gl.getUniformLocation(prog, 'uBends[0]'),
+    };
+    const flatNodes = new Float32Array(24);
+    for (let i = 0; i < 6; i++) flatNodes.set(cfg.nodes[i], i * 4);
+    gl.uniform4f(locs.uForm, formX, formY, formZ, cfg.form[3]);
+    gl.uniform4f(locs.uPose, cfg.rot, cfg.tilt, shiftedHue, cfg.palMode);
+    gl.uniform4f(locs.uLife, lifeXZ, lifeY, lifeTw, age);
+    gl.uniform4f(locs.uMeta, cfg.galSeed, cfg.variety, cfg.count, cfg.twist);
+    gl.uniform1f(locs.uWall, 0.0);
+    gl.uniform4fv(locs.uNodes, flatNodes);
+    gl.uniform1fv(locs.uParents, new Float32Array(cfg.parents));
+    gl.uniform1fv(locs.uBends, new Float32Array(cfg.bends));
+    if (progPost) {
+      postLocs = {
+        aPos: gl.getAttribLocation(progPost, 'aPos'),
+        uTex: gl.getUniformLocation(progPost, 'uTex'),
+        uPost: gl.getUniformLocation(progPost, 'uPost'),
+        uWall: gl.getUniformLocation(progPost, 'uWall'),
+      };
+    }
+    fbo = null; galTex = null;
+    return true;
+  }
+
+  function resizeGL(){
+    if (!gl) return;
+    const rect = canvas.getBoundingClientRect();
+    const maxW = 580;
+    const scale = Math.min(1.35, maxW / Math.max(1, rect.width));
+    canvas.width = Math.max(1, Math.round(rect.width * scale));
+    canvas.height = Math.max(1, Math.round(rect.height * scale));
+    setupFBO(canvas.width, canvas.height);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+  }
+
+  let glReady = false, exporting = false;
+  const glT0 = performance.now();
+
+  function renderGLPass(w, h, t, camYaw, camPitch, camDist, wallFlag){
+    const cx = Math.sin(camYaw) * Math.cos(camPitch) * camDist;
+    const cy = Math.sin(camPitch) * camDist;
+    const cz = Math.cos(camYaw) * Math.cos(camPitch) * camDist;
+    gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+    // Pass 1: Volumetric Galaxy + 10-layer 3D ASCII Particles + Foreground Bokeh -> FBO (or screen)
+    gl.bindFramebuffer(gl.FRAMEBUFFER, usePost ? fbo : null);
+    gl.viewport(0, 0, w, h);
+    gl.useProgram(prog);
+    gl.enableVertexAttribArray(locs.aPos);
+    gl.vertexAttribPointer(locs.aPos, 2, gl.FLOAT, false, 0, 0);
+    gl.uniform4f(locs.uResTime, w, h, t, cfg.hrBpm || 72.0);
+    gl.uniform4f(locs.uCam, cx, cy, cz, cfg.closure);
+    gl.uniform1f(locs.uWall, wallFlag);
+    gl.drawArrays(gl.TRIANGLES, 0, 6);
+    // Pass 2: Cinema Lens Bokeh + 5-Band Spectral Dispersion + Soft Bloom (+ optional scanlines)
+    if (usePost && progPost) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.viewport(0, 0, w, h);
+      gl.useProgram(progPost);
+      gl.enableVertexAttribArray(postLocs.aPos);
+      gl.vertexAttribPointer(postLocs.aPos, 2, gl.FLOAT, false, 0, 0);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, galTex);
+      gl.uniform1i(postLocs.uTex, 0);
+      const zoomDof = Math.max(0.80, Math.min(1.50, (DEF_DIST * 0.96) / Math.max(0.85, camDist)));
+      gl.uniform4f(postLocs.uPost, w, h, t, zoomDof);
+      gl.uniform1f(postLocs.uWall, wallFlag);
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+    }
+  }
+
+  function renderGalaxySnapshot(targetW, targetH, wallMode){
+    const out = document.createElement('canvas');
+    out.width = targetW;
+    out.height = targetH;
+    const octx = out.getContext('2d');
+    if (glReady && gl && !contextLost) {
+      exporting = true;
+      try {
+        const maxTex = gl.getParameter(gl.MAX_TEXTURE_SIZE) || 2048;
+        const maxVp = gl.getParameter(gl.MAX_VIEWPORT_DIMS) || [2048, 2048];
+        const limW = Math.min(maxTex, maxVp[0] || maxTex);
+        const limH = Math.min(maxTex, maxVp[1] || maxTex);
+        let rw = targetW, rh = targetH;
+        if (rw > limW || rh > limH) {
+          const k = Math.min(limW / rw, limH / rh);
+          rw = Math.max(64, Math.floor(rw * k));
+          rh = Math.max(64, Math.floor(rh * k));
+        }
+        canvas.width = rw;
+        canvas.height = rh;
+        setupFBO(rw, rh);
+        const t = (performance.now() - glT0) * 0.001;
+        const cYaw = yaw;
+        const cPitch = wallMode ? Math.max(0.28, Math.min(0.66, pitch)) : pitch;
+        const cDist = wallMode ? Math.max(2.38, Math.min(3.15, (dist / DEF_DIST) * 2.68)) : dist;
+        renderGLPass(rw, rh, t, cYaw, cPitch, cDist, wallMode ? 1.0 : 0.0);
+        gl.finish();
+        octx.imageSmoothingEnabled = true;
+        octx.imageSmoothingQuality = 'high';
+        octx.drawImage(canvas, 0, 0, targetW, targetH);
+      } finally {
+        resizeGL();
+        const tNow = (performance.now() - glT0) * 0.001;
+        renderGLPass(canvas.width, canvas.height, tNow, yaw, pitch, dist, 0.0);
+        exporting = false;
+      }
+      return out;
+    }
+    // 2D fallback snapshot
+    const liveEl = document.getElementById('galCanvas');
+    octx.fillStyle = '#020305';
+    octx.fillRect(0, 0, targetW, targetH);
+    if (liveEl) {
+      const s = Math.max(targetW / Math.max(1, liveEl.width), targetH / Math.max(1, liveEl.height));
+      const dw = liveEl.width * s, dh = liveEl.height * s;
+      octx.drawImage(liveEl, (targetW - dw) * 0.5, (targetH - dh) * 0.5, dw, dh);
+    }
+    return out;
+  }
+
+  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); contextLost = true; }, false);
+  canvas.addEventListener('webglcontextrestored', () => { contextLost = false; if (initGL()) resizeGL(); }, false);
+
+  if (initGL()) {
+    glReady = true;
+    window.addEventListener('resize', () => { if (!exporting) resizeGL(); });
+    resizeGL();
+    let lastDraw = 0;
+    function draw(now){
+      requestAnimationFrame(draw);
+      if (document.hidden || contextLost || exporting) return;
+      if (!dragging && now - lastDraw < 30) return;
+      lastDraw = now;
+      const t = (now - glT0) * 0.001;
+      if (!dragging){
+        yaw += vYaw; pitch = Math.max(-1.42, Math.min(1.42, pitch + vPitch));
+        vYaw = vYaw * 0.95 + 0.0020 * 0.05; vPitch *= 0.92;
+      }
+      renderGLPass(canvas.width, canvas.height, t, yaw, pitch, dist, 0.0);
+    }
+    requestAnimationFrame(draw);
+  } else {
+    start2DFallback();
+  }
+
+  // ---------- High-Aesthetic Export Engine (Full-Screen Wallpaper + Long Share Poster) ----------
+  const expModal = document.getElementById('expModal');
+  const expPreview = document.getElementById('expPreview');
+  const expImg = document.getElementById('expImg');
+  const expHeadTag = document.getElementById('expHeadTag');
+  const expHeadTitle = document.getElementById('expHeadTitle');
+  const expTip = document.getElementById('expTip');
+  const expDownloadBtn = document.getElementById('expDownloadBtn');
+  const expShareBtn = document.getElementById('expShareBtn');
+  const expCloseBtn = document.getElementById('expCloseBtn');
+  const expToast = document.getElementById('expToast');
+  const btnExportWall = document.getElementById('btnExportWall');
+  const btnExportLong = document.getElementById('btnExportLong');
+
+  let curExportBlob = null, curExportUrl = null, curExportName = 'astra_genesis.png', toastTimer = 0;
+  function showToast(msg, ms){
+    expToast.textContent = msg;
+    expToast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => expToast.classList.remove('show'), ms || 2200);
+  }
+  function closeExportModal(){
+    expModal.classList.remove('open');
+  }
+  expCloseBtn.addEventListener('click', closeExportModal);
+  expModal.addEventListener('click', e => { if (e.target === expModal) closeExportModal(); });
+
+  function canvasToPngBlob(cvs){
+    return new Promise((resolve, reject) => {
+      if (cvs.toBlob) {
+        cvs.toBlob(b => b ? resolve(b) : reject(new Error('toBlob failed')), 'image/png');
+      } else {
+        try {
+          const dataUrl = cvs.toDataURL('image/png');
+          const parts = dataUrl.split(',');
+          const bin = atob(parts[1]);
+          const arr = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+          resolve(new Blob([arr], { type: 'image/png' }));
+        } catch (err) { reject(err); }
+      }
+    });
+  }
+
+  function openExportModal(blob, filename, tagTxt, titleTxt, tipHtml, isWall){
+    if (curExportUrl) { try { URL.revokeObjectURL(curExportUrl); } catch (_) {} }
+    curExportBlob = blob;
+    curExportName = filename;
+    curExportUrl = URL.createObjectURL(blob);
+    expImg.src = curExportUrl;
+    expHeadTag.textContent = tagTxt;
+    expHeadTitle.textContent = titleTxt;
+    expTip.innerHTML = tipHtml;
+    expPreview.classList.toggle('wall-mode', !!isWall);
+    expPreview.scrollTop = 0;
+    let canNativeShare = false;
+    try {
+      if (navigator.share && navigator.canShare) {
+        const testFile = new File([blob], filename, { type: 'image/png' });
+        canNativeShare = navigator.canShare({ files: [testFile] });
+      }
+    } catch (_) {}
+    expShareBtn.style.display = canNativeShare ? '' : 'none';
+    expModal.classList.add('open');
+  }
+
+  expDownloadBtn.addEventListener('click', () => {
+    if (!curExportUrl) return;
+    const a = document.createElement('a');
+    a.href = curExportUrl;
+    a.download = curExportName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    showToast('已触发高清 PNG 保存');
+  });
+
+  expShareBtn.addEventListener('click', async () => {
+    if (!curExportBlob || !navigator.share) return;
+    try {
+      const file = new File([curExportBlob], curExportName, { type: 'image/png' });
+      await navigator.share({ files: [file], title: `${galNameStr} · ASTRA GENESIS` });
+    } catch (_) {}
+  });
+
+  async function waitFontsSafe(){
+    try {
+      if (document.fonts && document.fonts.ready) {
+        await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 600))]);
+      }
+    } catch (_) {}
+  }
+
+  // 1) Export Pure Zero-UI Full-Screen Phone Wallpaper
+  async function exportWallpaper(){
+    if (btnExportWall.disabled) return;
+    btnExportWall.disabled = true;
+    showToast('正在高精渲染全屏星系壁纸...', 3500);
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    try {
+      const sw = window.screen ? window.screen.width : 390;
+      const sh = window.screen ? window.screen.height : 844;
+      const ratio = (sh > sw) ? Math.max(1.77, Math.min(2.22, sh / Math.max(1, sw))) : (19.5 / 9.0);
+      const wallW = 1080;
+      const wallH = Math.round(wallW * ratio);
+      const wallCvs = renderGalaxySnapshot(wallW, wallH, true);
+      const blob = await canvasToPngBlob(wallCvs);
+      const fname = `ASTRA_${cfg.seedDisp}_wallpaper_${wallW}x${wallH}.png`;
+      openExportModal(
+        blob, fname, 'WALLPAPER', `纯星系全屏壁纸 (${wallW}×${wallH})`,
+        `无任何界面元素 · 适配手机全屏锁屏/桌面 · <b>长按图片或点击保存</b>`,
+        true
+      );
+      showToast('全屏壁纸渲染完成');
+    } catch (err) {
+      showToast('壁纸渲染失败，请重试');
+    } finally {
+      btnExportWall.disabled = false;
+    }
+  }
+
+  // 2) Export Full Long Screenshot Share Card (Galaxy + Hero + Matrix + Psycho Bars + Complete Oracle)
+  async function exportLongScreenshot(){
+    if (btnExportLong.disabled) return;
+    btnExportLong.disabled = true;
+    showToast('正在生成高清长图档案...', 3500);
+    finishOracleInstant();
+    await waitFontsSafe();
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    try {
+      const W = 900;
+      const PAD = 34;
+      const CARD_W = W - PAD * 2;
+      const FONT = `'MinecraftPixel','ZpixPixel','PingFang SC','Microsoft YaHei',monospace`;
+      const COLOR_MAP = { '': '#b8c1ca', 'c-o': '#ff5900', 'c-o2': '#ff7e1a', 'c-g': '#f0f4f8' };
+      const NO_START = '，。；：、！？）」》】）.,;:!?)';
+
+      // Helper canvas for text measurement
+      const mCvs = document.createElement('canvas');
+      const mCtx = mCvs.getContext('2d');
+
+      function layoutRichParagraph(segs, maxW, fontStr){
+        mCtx.font = fontStr;
+        const lines = [];
+        let cur = [], curW = 0;
+        for (const [txt, cls] of segs) {
+          const color = COLOR_MAP[cls] || '#b8c1ca';
+          const chars = [...txt];
+          for (let i = 0; i < chars.length; i++) {
+            const ch = chars[i];
+            const cw = mCtx.measureText(ch).width;
+            if (curW + cw > maxW && cur.length > 0 && !NO_START.includes(ch)) {
+              lines.push(cur);
+              cur = []; curW = 0;
+            }
+            cur.push({ ch, color, w: cw });
+            curW += cw;
+          }
+        }
+        if (cur.length > 0) lines.push(cur);
+        return lines;
+      }
+
+      // Pre-layout oracle blocks to compute exact total poster height
+      const bodyFont = `22px ${FONT}`;
+      const headFont = `21px ${FONT}`;
+      const bodyMaxW = CARD_W - 60;
+      const lineH = 40;
+      const laidBlocks = oracleBlocks.map(blk => ({
+        head: blk.head,
+        lines: layoutRichParagraph(blk.segs, bodyMaxW, bodyFont)
+      }));
+
+      const topH = 74;
+      const galH = 620;
+      const heroH = 148;
+      const gap = 22;
+      const card1H = 266;
+      const card2H = 282;
+      let oracleInnerH = 148;
+      laidBlocks.forEach(b => { oracleInnerH += 44 + b.lines.length * lineH + 14; });
+      const card3H = oracleInnerH + 26;
+      const footH = 78;
+      const totalH = topH + galH + heroH + gap + card1H + gap + card2H + gap + card3H + footH;
+
+      const poster = document.createElement('canvas');
+      poster.width = W;
+      poster.height = totalH;
+      const ctx = poster.getContext('2d');
+      ctx.textBaseline = 'top';
+
+      // Deep space background
+      ctx.fillStyle = '#040507';
+      ctx.fillRect(0, 0, W, totalH);
+
+      function drawCardBox(x, y, w, h, titleL, titleR){
+        ctx.fillStyle = '#080a0e';
+        ctx.fillRect(x, y, w, h);
+        ctx.strokeStyle = '#252a30';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(x + 0.75, y + 0.75, w - 1.5, h - 1.5);
+        // Signature orange L-corner brackets
+        ctx.strokeStyle = '#ff5900';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(x, y + 16); ctx.lineTo(x, y); ctx.lineTo(x + 16, y);
+        ctx.moveTo(x + w - 16, y + h); ctx.lineTo(x + w, y + h); ctx.lineTo(x + w, y + h - 16);
+        ctx.stroke();
+        // Card header
+        ctx.font = `21px ${FONT}`;
+        ctx.fillStyle = '#ff5900';
+        ctx.fillText(titleL, x + 28, y + 22);
+        if (titleR) {
+          ctx.font = `19px ${FONT}`;
+          ctx.fillStyle = '#6f7882';
+          const tw = ctx.measureText(titleR).width;
+          ctx.fillText(titleR, x + w - 28 - tw, y + 24);
+        }
+      }
+
+      // 1) Top header bar
+      ctx.fillStyle = '#05070a';
+      ctx.fillRect(0, 0, W, topH);
+      ctx.fillStyle = '#252a30';
+      ctx.fillRect(0, topH - 1.5, W, 1.5);
+      ctx.font = `22px ${FONT}`;
+      ctx.fillStyle = '#f0f4f8';
+      ctx.fillText('ASTRA GENESIS', PAD, 25);
+      const seedTxt = cfg.seedDisp;
+      ctx.font = `19px ${FONT}`;
+      const sw = ctx.measureText(seedTxt).width;
+      const pillW = sw + 28, pillH = 34, pillX = W - PAD - pillW, pillY = 20;
+      ctx.fillStyle = 'rgba(255,89,0,0.11)';
+      ctx.fillRect(pillX, pillY, pillW, pillH);
+      ctx.strokeStyle = 'rgba(255,89,0,0.68)';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(pillX, pillY, pillW, pillH);
+      ctx.fillStyle = '#ff5900';
+      ctx.fillText(seedTxt, pillX + 14, pillY + 7);
+
+      // 2) High-res WebGL Galaxy Snapshot (clean, zero stage buttons!)
+      let y = topH;
+      const galSnap = renderGalaxySnapshot(W, galH, false);
+      ctx.drawImage(galSnap, 0, y, W, galH);
+      // Subtle top-left stage badge + bottom gradient seam into hero
+      const bGrad = ctx.createLinearGradient(0, y + galH - 90, 0, y + galH);
+      bGrad.addColorStop(0, 'rgba(11,13,18,0)');
+      bGrad.addColorStop(1, 'rgba(11,13,18,0.92)');
+      ctx.fillStyle = bGrad;
+      ctx.fillRect(0, y + galH - 90, W, 90);
+      ctx.font = `20px ${FONT}`;
+      ctx.fillStyle = 'rgba(240,244,248,0.92)';
+      ctx.shadowColor = 'rgba(0,0,0,0.9)';
+      ctx.shadowBlur = 8;
+      ctx.fillText(`${stageCn} · ${age}岁`, PAD, y + 22);
+      ctx.shadowBlur = 0;
+      y += galH;
+
+      // 3) Poetic Galaxy Name Hero + Fortune Pill
+      const hGrad = ctx.createLinearGradient(0, y, 0, y + heroH);
+      hGrad.addColorStop(0, '#0b0d12');
+      hGrad.addColorStop(1, '#06080b');
+      ctx.fillStyle = hGrad;
+      ctx.fillRect(0, y, W, heroH);
+      ctx.fillStyle = '#252a30';
+      ctx.fillRect(0, y + heroH - 1.5, W, 1.5);
+      // Orange vertical bar
+      ctx.fillStyle = '#ff5900';
+      ctx.fillRect(PAD, y + 34, 5, 76);
+      ctx.font = `44px ${FONT}`;
+      ctx.fillStyle = '#f0f4f8';
+      ctx.fillText(galNameStr, PAD + 22, y + 40);
+      ctx.font = `18px ${FONT}`;
+      ctx.fillStyle = '#6f7882';
+      ctx.fillText(`天体指纹 ${cfg.seedDisp} · ${birthStr}`, PAD + 22, y + 96);
+      // Right fortune pill + note
+      ctx.font = `23px ${FONT}`;
+      const fpw = ctx.measureText(fortPillStr).width + 32;
+      const fpx = W - PAD - fpw, fpy = y + 34;
+      ctx.fillStyle = 'rgba(255,89,0,0.12)';
+      ctx.fillRect(fpx, fpy, fpw, 42);
+      ctx.strokeStyle = 'rgba(255,89,0,0.75)';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(fpx, fpy, fpw, 42);
+      ctx.fillStyle = '#ff5900';
+      ctx.fillText(fortPillStr, fpx + 16, fpy + 9);
+      ctx.font = `19px ${FONT}`;
+      ctx.fillStyle = '#ff7e1a';
+      const fnw = ctx.measureText(fortNoteStr).width;
+      ctx.fillText(fortNoteStr, W - PAD - fnw, fpy + 56);
+      y += heroH + gap;
+
+      // 4) Card 1: Matrix Archive (2 columns × 3 rows)
+      drawCardBox(PAD, y, CARD_W, card1H, '命盘档案', birthStr);
+      const colW = (CARD_W - 56 - 28) / 2;
+      matrixData.forEach(([k, v, cls], idx) => {
+        const col = idx % 2, row = Math.floor(idx / 2);
+        const cx = PAD + 28 + col * (colW + 28);
+        const cy = y + 72 + row * 58;
+        ctx.font = `19px ${FONT}`;
+        ctx.fillStyle = '#6f7882';
+        ctx.fillText(k, cx, cy);
+        ctx.fillStyle = COLOR_MAP[cls] || '#d4dae0';
+        const vw = ctx.measureText(v).width;
+        ctx.fillText(v, cx + colW - vw, cy);
+        ctx.fillStyle = 'rgba(255,255,255,0.08)';
+        ctx.fillRect(cx, cy + 36, colW, 1);
+      });
+      y += card1H + gap;
+
+      // 5) Card 2: Psycho-Bio Bars (5 segmented glowing orange pixel bars)
+      drawCardBox(PAD, y, CARD_W, card2H, '身心状态', `${Math.round(cfg.hrBpm)} BPM · ${cfg.spo2.toFixed(0)}%`);
+      psychoData.forEach(([lbl, val], idx) => {
+        const ry = y + 72 + idx * 40;
+        const pct = Math.round(val * 100);
+        ctx.font = `19px ${FONT}`;
+        ctx.fillStyle = '#6f7882';
+        ctx.fillText(lbl, PAD + 28, ry);
+        const trkX = PAD + 146, trkW = CARD_W - 246, trkY = ry + 6, trkH = 12;
+        ctx.fillStyle = '#11151b';
+        ctx.fillRect(trkX, trkY, trkW, trkH);
+        ctx.strokeStyle = '#222830';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(trkX, trkY, trkW, trkH);
+        const fillW = Math.round(trkW * (pct / 100));
+        for (let sx = 0; sx < fillW; sx += 12) {
+          const segW = Math.min(9, fillW - sx);
+          if (segW > 0) {
+            ctx.fillStyle = '#ff5900';
+            ctx.fillRect(trkX + sx, trkY + 1, segW, trkH - 2);
+          }
+        }
+        ctx.fillStyle = '#ff5900';
+        const pTxt = `${pct}%`;
+        const pw = ctx.measureText(pTxt).width;
+        ctx.fillText(pTxt, PAD + CARD_W - 28 - pw, ry);
+      });
+      y += card2H + gap;
+
+      // 6) Card 3: Complete Oracle Chronicle
+      drawCardBox(PAD, y, CARD_W, card3H, '星系命书', `${age}岁`);
+      let ty = y + 68;
+      ctx.font = `26px ${FONT}`;
+      ctx.fillStyle = '#f0f4f8';
+      ctx.fillText(`${bz.day_master} × ${ws.name}`, PAD + 28, ty);
+      ty += 38;
+      const metaSegs = [
+        [`${birthStr} · 属${bz.zodiac}`, 'c-o'], [' · ', ''],
+        [`${bz.year_gz}年 ${bz.month_gz}月 ${bz.day_gz}日`, 'c-o2'], [' · ', ''],
+        [`${ws.name} · 灵数${lp.num}`, 'c-g']
+      ];
+      ctx.font = `19px ${FONT}`;
+      let mx = PAD + 28;
+      for (const [mt, mcls] of metaSegs) {
+        ctx.fillStyle = COLOR_MAP[mcls] || '#6f7882';
+        ctx.fillText(mt, mx, ty);
+        mx += ctx.measureText(mt).width;
+      }
+      ty += 42;
+      laidBlocks.forEach(blk => {
+        ctx.font = headFont;
+        ctx.fillStyle = '#ff5900';
+        ctx.fillText(blk.head, PAD + 28, ty);
+        ty += 36;
+        ctx.font = bodyFont;
+        blk.lines.forEach(line => {
+          let lx = PAD + 28;
+          for (const item of line) {
+            ctx.fillStyle = item.color;
+            ctx.fillText(item.ch, lx, ty);
+            lx += item.w;
+          }
+          ty += lineH;
+        });
+        ty += 16;
+      });
+      y += card3H;
+
+      // 7) Collector Footer
+      const nowD = new Date();
+      const dStr = `${nowD.getFullYear()}.${String(nowD.getMonth()+1).padStart(2,'0')}.${String(nowD.getDate()).padStart(2,'0')}`;
+      ctx.fillStyle = 'rgba(255,255,255,0.08)';
+      ctx.fillRect(PAD, y + 20, CARD_W, 1);
+      ctx.font = `17px ${FONT}`;
+      ctx.fillStyle = '#6f7882';
+      ctx.fillText(`ASTRA GENESIS // 天体指纹星系档案`, PAD, y + 36);
+      const rtStr = `SEED ${cfg.seedDisp} · ${dStr}`;
+      const rtw = ctx.measureText(rtStr).width;
+      ctx.fillStyle = '#ff7e1a';
+      ctx.fillText(rtStr, W - PAD - rtw, y + 36);
+
+      const blob = await canvasToPngBlob(poster);
+      const fname = `ASTRA_${cfg.seedDisp}_share.png`;
+      openExportModal(
+        blob, fname, 'SHARE POSTER', `高清长图分享 (${W}×${totalH})`,
+        `含专属星系与完整东西合参命书 · <b>长按图片或点击保存分享</b>`,
+        false
+      );
+      showToast('高清长图生成完成');
+    } catch (err) {
+      showToast('长图生成失败，请重试');
+    } finally {
+      btnExportLong.disabled = false;
+    }
+  }
+
+  btnExportWall.addEventListener('click', exportWallpaper);
+  btnExportLong.addEventListener('click', exportLongScreenshot);
+  runEntryAnimations();
+})();
+</script>
+</body>
+</html>
